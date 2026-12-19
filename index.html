@@ -661,6 +661,98 @@ html:not([data-chief="1"]) .chief-only{display:none!important}
 .fthumb .lcov{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .fthumb.hasimg .nothumb.lfb{display:none}
 .lk-badge{position:absolute;left:8px;bottom:8px;background:rgba(10,122,219,.92);color:#fff;font:700 10.5px var(--font-body);padding:3px 8px;border-radius:999px;letter-spacing:.04em}
+
+
+/* multiple focal persons + project progress */
+.fo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.fo-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:999px;background:rgba(10,122,219,.12);border:1px solid var(--border-glow);font-size:12px;font-weight:600;color:var(--text-primary)}
+.fo-chip button{border:0;background:rgba(224,38,61,.14);color:var(--accent-red);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:10px;line-height:18px;padding:0}
+.fo-chip button:hover{background:var(--accent-red);color:#fff}
+.fo-line{white-space:nowrap}.fo-line+.fo-line{margin-top:3px}
+.fo-pick{max-height:300px;overflow:auto;padding:4px 2px}
+.fo-sql{margin-top:14px;border:1px dashed var(--border);border-radius:12px;padding:8px 12px;font-size:12.5px}.fo-sql summary{cursor:pointer;font-weight:600}
+.fo-sql pre{white-space:pre-wrap;word-break:break-all;background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;padding:10px;font:11.5px/1.5 var(--font-mono);user-select:all}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.proj-top{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.proj-card h4{font-size:14.5px;line-height:1.3;margin-bottom:3px}
+.proj-mix{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.proj-foc{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.proj-h{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px}
+.proj-p{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px;margin-bottom:7px}.proj-p b{font-family:var(--font-mono);font-size:11.5px}.proj-p .bar{grid-column:1/-1;height:6px}
+
+
+.qrs-tick{display:flex;align-items:center;gap:9px;padding:8px 11px;margin-bottom:6px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);font-size:12.5px;font-weight:600;color:var(--text-primary);cursor:pointer;letter-spacing:0;text-transform:none}
+.qrs-tick input{width:17px;height:17px;margin:0;accent-color:var(--accent-blue);cursor:pointer;flex:none}
+.qrs-tick:has(input:checked){border-color:var(--accent-blue);background:rgba(10,122,219,.08);box-shadow:inset 0 0 0 1px var(--qg)}
+
+/* ═══ QR STUDIO panel (Important Documents) ═══ */
+.qrs{--qg:#b07a14;--qg2:#e9c978;--qm:#7a1722;margin-bottom:14px;border-radius:16px;border:1px solid var(--border);background:var(--glass,var(--bg-card));box-shadow:var(--glass-sh,var(--sh-1));overflow:hidden}
+html[data-theme="dark"] .qrs{--qg:#e0b04a;--qm:#e07a86}
+.qrs [hidden]{display:none!important}
+.qrs-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;background:transparent;border:0;cursor:pointer;color:var(--text-primary);font:inherit}
+.qrs-head:hover .qrs-go{transform:translateX(2px)}
+.qrs-knot{width:34px;height:34px;flex:none;color:var(--qg)}
+.qrs-ttl b{display:block;font-size:15px;font-family:var(--font-display);letter-spacing:.8px}
+.qrs-ttl small{display:block;color:var(--text-dim);font-size:12px;margin-top:2px}
+.qrs-go{margin-left:auto;font-size:12px;font-weight:700;color:var(--accent-blue);white-space:nowrap;transition:transform .15s}
+.qrs-weave{height:12px;background-repeat:repeat-x;background-size:24px 12px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'><rect width='24' height='12' fill='%230a3f78'/><path d='M0 6L6 0L12 6L6 12Z' fill='%23d9a62e'/><path d='M12 6L18 0L24 6L18 12Z' fill='%237a1722'/><path d='M3 6L6 3L9 6L6 9Z' fill='%23f3efe7'/><path d='M15 6L18 3L21 6L18 9Z' fill='%23d9a62e'/><rect width='24' height='1' fill='%23d9a62e'/><rect y='11' width='24' height='1' fill='%23d9a62e'/></svg>")}
+.qrs-body{padding:18px 18px 16px}
+.qrs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;align-items:start}
+.qrs-h{font-family:var(--font-display);font-size:15px;letter-spacing:.8px;margin:0 0 10px;color:var(--accent-blue)}
+html[data-theme="dark"] .qrs-h{color:var(--text-primary)}
+.qrs-h:not(:first-child){margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.qrs-eb{margin:10px 0 6px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim)}
+.qrs-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px}
+.qrs-chip{position:relative;min-width:0}
+.qrs-chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.qrs-chip .bx{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);font-size:12.5px;font-weight:600;color:var(--text-primary);min-width:0;transition:border-color .12s,background .12s}
+.qrs-chip:hover .bx{border-color:var(--qg)}
+.qrs-chip input:checked+.bx{border-color:var(--accent-blue);background:rgba(10,122,219,.10);box-shadow:inset 0 0 0 1px var(--qg)}
+.qrs-chip input:focus-visible+.bx{outline:2px solid var(--qg);outline-offset:2px}
+.qrs-ico{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#0a3f78;color:#fff;font:700 10px/1 var(--font-body)}
+.qrs-ico.soc{background:var(--qm);color:#fff}
+.qrs-ico svg{width:14px;height:14px}
+.qrs-chip .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qrs-lbl{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-dim);font-weight:700;margin-bottom:6px}
+.qrs-hint{font-size:11.5px;color:var(--text-dim);margin:5px 0 0}
+.qrs .qrs-in{width:100%;padding:9px 11px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-primary);font:inherit;font-size:13px;outline:none}
+.qrs textarea.qrs-in{resize:vertical;min-height:72px}
+.qrs .qrs-in:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(10,122,219,.12)}
+.qrs .qrs-fd{margin-bottom:14px}
+.qrs-sw{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.qrs-sw button{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);cursor:pointer;padding:0}
+.qrs-sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg-panel),0 0 0 4px var(--accent-blue)}
+.qrs-sw button:focus-visible{outline:2px solid var(--qg);outline-offset:3px}
+.qrs-custom{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text-dim)}
+.qrs-custom input{width:38px;height:30px;padding:2px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card);cursor:pointer}
+.qrs-seg{display:flex;flex-wrap:wrap;gap:7px}
+.qrs-seg label{position:relative;margin:0}
+.qrs-seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.qrs-seg span{display:block;padding:7px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);font-size:12.5px;font-weight:500;color:var(--text-primary)}
+.qrs-seg input:checked+span{border-color:var(--accent-blue);background:rgba(10,122,219,.10);box-shadow:inset 0 0 0 1px var(--qg);font-weight:700}
+.qrs-seg input:focus-visible+span{outline:2px solid var(--qg);outline-offset:2px}
+.qrs-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 18px}
+.qrs-prev{position:sticky;top:76px;text-align:center}
+.qrs-prev .qrs-h{text-align:left}
+.qrs-stage{min-height:300px;display:grid;place-items:center;padding:18px;border-radius:14px;border:1px solid var(--border);margin-bottom:12px;background:radial-gradient(circle at 50% 50%,rgba(217,166,46,.16),transparent 70%),var(--bg-card2)}
+.qrs-stage img{display:block;width:100%;max-width:310px;height:auto;filter:drop-shadow(0 8px 14px rgba(10,50,100,.25))}
+.qrs-empty{max-width:230px;color:var(--text-dim);font-size:12.5px}
+.qrs-empty svg{width:56px;height:56px;display:block;margin:0 auto 10px;color:var(--qg);opacity:.85}
+.qrs-enc{text-align:left;margin-bottom:10px}
+.qrs-enc .rw{display:flex;gap:8px}
+.qrs-enc input{font:500 12px/1.4 var(--font-mono);flex:1;min-width:0}
+.qrs-st{min-height:20px;margin:0 0 10px;font-size:12px;color:var(--text-dim)}
+.qrs-st.error{color:var(--accent-red)}.qrs-st.warn{color:var(--accent-orange)}.qrs-st.ok{color:var(--accent-green)}
+.qrs-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qrs-btns .btn{justify-content:center}
+.qrs .btn:disabled{opacity:.42;cursor:not-allowed}
+.qrs-note{font-size:11.5px;color:var(--text-dim);margin:12px 0 0}
+@media(max-width:560px){.qrs-prev{position:static}.qrs-head .qrs-ttl small{display:none}}
+.qrs-stage{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.55),transparent 60%),radial-gradient(circle at 50% 55%,rgba(217,166,46,.14),transparent 70%),linear-gradient(180deg,var(--bg-card2),var(--bg-card))!important;box-shadow:inset 0 0 40px rgba(10,50,100,.10)}
+.qrs-card{position:relative;display:inline-block;width:100%;max-width:310px;border-radius:9px;line-height:0;box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 10px -2px rgba(10,40,80,.30),0 22px 34px -8px rgba(10,40,80,.38);transform:translateZ(0)}
+.qrs-card.plain{border-radius:3px}
+.qrs-card img{border-radius:inherit;filter:none!important;max-width:none!important}
+.qrs-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.20) 46%,rgba(255,255,255,0) 58%),linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.06))}
 </style>
 </head>
 <body class="locked">
@@ -819,6 +911,7 @@ html:not([data-chief="1"]) .chief-only{display:none!important}
       <div class="pg-div" id="pgDivCards"></div>
       <div class="tabs">
         <button class="tab active" data-t="acts" onclick="pgTab('acts')">Activities</button>
+        <button class="tab" data-t="proj" onclick="pgTab('proj')">By project (FIC)</button>
         <button class="tab" data-t="chart" onclick="pgTab('chart')">Charts</button>
         <button class="tab" data-t="exp" onclick="pgTab('exp')">Expenditure reports</button>
       </div>
@@ -829,6 +922,7 @@ html:not([data-chief="1"]) .chief-only{display:none!important}
         </div>
         <div class="tbl-wrap"><div id="pgTable"></div></div>
       </div>
+      <div class="panel" id="pgP-proj"><div id="pgProj"></div></div>
       <div class="panel" id="pgP-chart"><div class="grid2 even">
         <div class="chart-card"><div class="chart-title">Budget vs Expenditure <span class="sub">NU. MILLION</span></div><div class="chart-box"><canvas id="pgC1"></canvas></div></div>
         <div class="chart-card"><div class="chart-title">Activity status</div><div class="chart-box"><canvas id="pgC2"></canvas></div></div></div>
@@ -1720,14 +1814,14 @@ function ACTS() { if (!_actsCache) _actsCache = ACTS_ALL().filter(a => a.divisio
 function buildActsFrom(snap, updates, assign) {
   if (!snap) return []; const lm = {}, am = {}, map = {};
   updates.forEach(u => { const c = lm[u.activity_key]; if (!c || new Date(u.created_at) > new Date(c.created_at)) lm[u.activity_key] = u; });
-  const fm = {}; (S.focal || []).forEach(x => { fm[x.activity_key] = x; });
+  const fm = {}; (S.focal || []).forEach(x => { (fm[x.activity_key] = fm[x.activity_key] || []).push(x); });
   assign.forEach(x => { const c = am[x.activity_key]; if (!c || new Date(x.created_at) > new Date(c.created_at)) am[x.activity_key] = x; });
   snap.rows.forEach(r => {
     const k = `${r.sprg}-${r.act}-${r.sact}`; let a = map[k];
     if (!a) { const adm = r.prg === '213'; a = map[k] = { key:k, name:title(r.sactT), fic:r.fic, project:PROJECTS[r.fic] || r.fic, division:adm ? 'UD' : uiDiv(FIC_DIV[r.fic] || 'UNSPECIFIED'), noProgress:adm, budget:0, spent:0, obc:[] }; }
     a.budget = r3(a.budget + r.b); a.spent = r3(a.spent + r.e); a.obc.push(r);
   });
-  return Object.values(map).map(a => { const asg = am[a.key]; if (asg) a.division = uiDiv(asg.division); const u = lm[a.key]; const fo = fm[a.key]; a.focalId = fo ? fo.staff_id : null; a.focalName = fo ? fo.focal_name : ''; a.focalBy = fo ? fo.assigned_by : '';
+  return Object.values(map).map(a => { const asg = am[a.key]; if (asg) a.division = uiDiv(asg.division); const u = lm[a.key]; const fo = (fm[a.key] || []).slice().sort((x, y) => String(x.created_at || '').localeCompare(String(y.created_at || ''))); a.focals = fo.map(f => ({ id:f.staff_id, name:f.focal_name, rowId:f.id })); a.focalId = a.focals.length ? a.focals[0].id : null; a.focalName = a.focals.map(f => f.name).join(', '); a.focalBy = fo.length ? fo[0].assigned_by : '';
     a.status = a.noProgress ? '—' : (u ? u.status : 'Not Started'); a.physical = a.noProgress ? null : (u ? Number(u.pct_physical) : 0); a.updatedAt = u ? u.created_at : null; a.updatedBy = u ? u.updated_by : null; a.remarks = u ? (u.remarks || '') : ''; return a; });
 }
 const actsF = () => ACTS().filter(a => UI.div === 'ALL' || a.division === UI.div);
@@ -1766,19 +1860,20 @@ function health(a) {
   if (!a.spent && !p) return ['Not started', 'none']; if (u - p > 20) return ['Spending ahead of work', 'warn']; if (p - u > 20) return ['Work ahead of spending', 'info']; return ['On track', 'good'];
 }
 /* who may do what */
-const canUpdateAct = a => { const s = me(); return !!s && !a.noProgress && !!a.focalId && a.focalId === s.id && a.status !== 'Completed'; };
+const isFocal = (a, id) => !!id && (a.focals || []).some(f => f.id === id);
+const canUpdateAct = a => { const s = me(); return !!s && !a.noProgress && isFocal(a, s.id) && a.status !== 'Completed'; };
 const focalDivs = () => { const m = me(), set = new Set(); if (!m) return []; if (m.role === 'chief') set.add(m.division); actingHeadsFor(m).forEach(h => { if (h.role !== 'director') set.add(h.division); }); return DIV_KEYS.filter(k => set.has(k)); };
 const canFocalSection = () => focalDivs().length > 0;
 const canAssignFocal = a => { if (a.noProgress) return false; if (isAdmin()) return true; return focalDivs().includes(a.division); };
 
 /* ── page ── */
 const PG = { tab:'acts' };
-function pgTab(t) { PG.tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t)); ['acts', 'chart', 'log', 'exp'].forEach(k => $('pgP-' + k).classList.toggle('active', k === t)); if (t === 'chart') renderPgCharts(); }
+function pgTab(t) { PG.tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t)); ['acts', 'proj', 'chart', 'exp'].forEach(k => { const el = $('pgP-' + k); if (el) el.classList.toggle('active', k === t); }); if (t === 'proj') renderProjTab(); if (t === 'chart') renderPgCharts(); }
 function renderProgress() {
   $('pgBadge').textContent = pgDivLabel(); const A = actsP(), T = sumA(A), snap = curSnap(), el = A.filter(a => !a.noProgress);
   const attn = el.filter(a => health(a)[1] === 'warn').length, m = me();
   $('pgNote').innerHTML = `<b>Expenditure report:</b> ${fDate(snap.reportDate)}${snap.id === 'empty' ? ' — none uploaded yet' : ''}. ` + (A.length ? `Nu. ${fm(T.spent)} M of Nu. ${fm(T.budget)} M used (<b>${T.util}%</b>); physical work about <b>${T.phys}%</b>. ${T.util - T.phys > 15 ? 'Spending is ahead of the work on the ground.' : T.phys - T.util > 15 ? 'Work is moving faster than spending.' : 'Spending and work are moving together.'} ${attn ? `<b>${attn}</b> ${attn === 1 ? 'activity needs' : 'activities need'} attention.` : ''}` : 'No activities for this selection.') +
-    `<br><span class="muted">${(() => { const mine = m ? ACTS().filter(a => a.focalId === m.id && !a.noProgress).length : 0, nof = el.filter(a => !a.focalId).length; return `Physical progress can be recorded only by the <b>focal person</b> of each activity, assigned by the Chief of the division.${m ? (mine ? ` You are the focal person for <b>${mine}</b> ${mine === 1 ? 'activity' : 'activities'}.` : '') : ' Your login is not linked to a staff record yet.'}${nof ? ` <b>${nof}</b> ${nof === 1 ? 'activity has' : 'activities have'} no focal person yet.` : ''}${isAdmin() ? ' Admin uploads the weekly Expenditure Report.' : ''}`; })()}</span>`;
+    `<br><span class="muted">${(() => { const mine = m ? ACTS().filter(a => isFocal(a, m.id) && !a.noProgress).length : 0, nof = el.filter(a => !a.focalId).length; return `Physical progress can be recorded only by the <b>focal persons</b> of each activity (one or more), assigned by the Chief of the division.${m ? (mine ? ` You are the focal person for <b>${mine}</b> ${mine === 1 ? 'activity' : 'activities'}.` : '') : ' Your login is not linked to a staff record yet.'}${nof ? ` <b>${nof}</b> ${nof === 1 ? 'activity has' : 'activities have'} no focal person yet.` : ''}${isAdmin() ? ' Admin uploads the weekly Expenditure Report.' : ''}`; })()}</span>`;
   $('pgKpis').innerHTML = [['Total Budget', fm(T.budget), 'Nu. M', 'var(--accent-blue)', '💰', `${T.n} activities`], ['Expenditure', fm(T.spent), 'Nu. M', 'var(--accent-teal)', '🧾', `${T.util}% of budget`], ['Physical progress', T.phys, '%', 'var(--accent-green)', '🏗️', 'weighted by budget'], ['Completed', T.done + ' / ' + T.ne, '', 'var(--accent-cyan)', '✅', 'activities with progress reporting']]
     .map(k => `<div class="kpi-card" style="--ca:${k[3]}"><span class="kpi-icon">${k[4]}</span><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}<small>${k[2]}</small></div><div class="kpi-sub">${k[5]}</div></div>`).join('');
   const ks = DIV_KEYS.filter(k => k !== 'UD' && pgDivOk(k));
@@ -1787,26 +1882,51 @@ function renderProgress() {
     <div class="mbar"><div class="l"><span>Physical progress</span><b>${t.phys}%</b></div><div class="bar" style="--bc:var(--accent-green)"><div style="width:${Math.min(100, t.phys)}%"></div></div></div>
     <div class="muted" style="font-size:11px;margin-top:9px">Nu. ${fm(t.spent)} of ${fm(t.budget)} M</div></div>`; }).join('');
   const fics = Array.from(new Set(ACTS().map(a => a.fic))).sort(), m2 = me();
-  const focs = Array.from(new Map(ACTS().filter(a => a.focalId).map(a => [a.focalId, a.focalName])).entries()).sort((x, y) => x[1].localeCompare(y[1]));
+  const focs = Array.from(new Map(ACTS().flatMap(a => (a.focals || []).map(f => [f.id, f.name]))).entries()).sort((x, y) => x[1].localeCompare(y[1]));
   msSync('msDiv', 'Division', DIV_KEYS.filter(k => k !== 'UD').map(k => ({ v:k, t:DIVS[k].name })));
   { const un = ACTS_ALL().filter(x => x.division === 'UD' && !x.noProgress); if (isAdmin() && un.length && $('pgNote')) $('pgNote').innerHTML += `<br><span class="muted">${un.length} activit${un.length === 1 ? 'y is' : 'ies are'} not placed under any division and are left out of all budget and progress figures: ${un.map(x => `<a style="cursor:pointer" onclick="openAssign('${esc(x.key)}')">${esc(x.name.slice(0, 40))}</a>`).join(' · ')}</span>`; }
   msSync('msStatus', 'Status', STATUSES.map(s => ({ v:s, t:s })));
-  msSync('msFocal', 'Focal person', [{ v:'mine', t:'Assigned to me' }, { v:'none', t:'No focal person' }].concat(focs.map(f => ({ v:'f:' + f[0], t:f[1] }))));
+  msSync('msFocal', 'Focal persons', [{ v:'mine', t:'Assigned to me' }, { v:'none', t:'No focal person' }].concat(focs.map(f => ({ v:'f:' + f[0], t:f[1] }))));
   msSync('msFic', 'Project (FIC)', fics.map(f => ({ v:f, t:`FIC ${f} · ${(PROJECTS[f] || '').slice(0, 40)}` })));
   const q = ($('pgSearch').value || '').toLowerCase(), fS = MS.msFocal || new Set();
-  const focOk = a => !fS.size || (fS.has('mine') && m2 && a.focalId === m2.id) || (fS.has('none') && !a.focalId && !a.noProgress) || (a.focalId && fS.has('f:' + a.focalId));
+  const focOk = a => !fS.size || (fS.has('mine') && m2 && isFocal(a, m2.id)) || (fS.has('none') && !a.focalId && !a.noProgress) || (a.focals || []).some(f => fS.has('f:' + f.id));
   const rows = A.filter(a => (!q || (a.name + a.project).toLowerCase().includes(q)) && msHas('msStatus', a.status) && msHas('msFic', a.fic) && focOk(a)).sort((x, y) => DIV_KEYS.indexOf(x.division) - DIV_KEYS.indexOf(y.division) || x.name.localeCompare(y.name));
-  $('pgTable').innerHTML = rows.length ? `<table class="t resp"><thead><tr><th>Activity</th><th>Division</th><th>Focal person</th><th class="num">Budget (Nu. M)</th><th class="num">Expenditure</th><th>Spent</th><th>Physical</th><th>Status</th><th>Last update</th><th></th></tr></thead><tbody>${rows.map(a => {
+  $('pgTable').innerHTML = rows.length ? `<table class="t resp"><thead><tr><th>Activity</th><th>Division</th><th>Focal persons</th><th class="num">Budget (Nu. M)</th><th class="num">Expenditure</th><th>Spent</th><th>Physical</th><th>Status</th><th>Last update</th><th></th></tr></thead><tbody>${rows.map(a => {
     const u = pct(a.spent, a.budget), h = health(a), can = canUpdateAct(a), sk = a.status.replace(/ /g, '');
     return `<tr><td data-l="Activity"><div class="an">${esc(a.name)}</div><div class="ap">FIC ${esc(a.fic)} · ${esc((a.project || '').slice(0, 58))}</div>${a.remarks ? `<div class="ap">💬 ${esc(a.remarks)}</div>` : ''}</td><td data-l="Division"><span class="tag" style="color:${DIVS[a.division].color};border-color:${DIVS[a.division].color}">${esc(DIVS[a.division].short)}</span></td>
-    <td data-l="Focal person" style="font-size:12px">${a.noProgress ? '<span class="muted">—</span>' : a.focalName ? `<b>${esc(a.focalName)}</b>${me() && a.focalId === me().id ? ' <span class="tag s-InProgress">You</span>' : ''}` : '<span class="muted">Not assigned</span>'}</td>
+    <td data-l="Focal person" style="font-size:12px">${a.noProgress ? '<span class="muted">—</span>' : a.focals.length ? a.focals.map(f => `<div class="fo-line"><b>${esc(f.name)}</b>${me() && f.id === me().id ? ' <span class="tag s-InProgress">You</span>' : ''}</div>`).join('') : '<span class="muted">Not assigned</span>'}</td>
     <td class="num" data-l="Budget">${fm3(a.budget)}</td><td class="num" data-l="Expenditure">${fm3(a.spent)}</td><td class="pbar" data-l="Spent"><div class="bar" style="--bc:var(--accent-blue)"><div style="width:${Math.min(100, u)}%"></div></div><small>${u}%</small></td>
     <td class="pbar" data-l="Physical">${a.noProgress ? '<small class="muted">not tracked</small>' : `<div class="bar" style="--bc:var(--accent-green)"><div style="width:${Math.min(100, a.physical)}%"></div></div><small>${a.physical}%</small>`}</td>
     <td data-l="Status">${a.noProgress ? '<span class="muted">—</span>' : `<span class="tag s-${sk}">${esc(a.status)}</span>`}<div class="h-${h[1]}" style="font-weight:700;font-size:11px;margin-top:3px">${h[0]}</div></td>
     <td data-l="Last update" style="font-size:11.5px">${a.updatedAt ? `${fDate(a.updatedAt)}<br><span class="muted">${esc(a.updatedBy || '')}</span>` : '<span class="muted">—</span>'}</td>
-    <td class="act" style="white-space:nowrap">${can ? `<button class="btn sm" onclick="openProgress('${esc(a.key)}')">Update</button> ` : ''}${a.noProgress ? '' : `<button class="btn ghost sm" onclick="openHistory('${esc(a.key)}')">History</button>`}${canAssignFocal(a) ? ` <button class="icon-btn" title="Assign focal person" onclick="openFocal('${esc(a.key)}')">👤</button>` : ''}${isAdmin() ? ` <button class="icon-btn" title="Assign division" onclick="openAssign('${esc(a.key)}')">⇄</button>` : ''}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty"><div class="big">📭</div>No activities match.</div>';
-  renderExpTab(); if (PG.tab === 'chart') renderPgCharts();
+    <td class="act" style="white-space:nowrap">${can ? `<button class="btn sm" onclick="openProgress('${esc(a.key)}')">Update</button> ` : ''}${a.noProgress ? '' : `<button class="btn ghost sm" onclick="openHistory('${esc(a.key)}')">History</button>`}${canAssignFocal(a) ? ` <button class="icon-btn" title="Assign focal persons" onclick="openFocal('${esc(a.key)}')">👤</button>` : ''}${isAdmin() ? ` <button class="icon-btn" title="Assign division" onclick="openAssign('${esc(a.key)}')">⇄</button>` : ''}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty"><div class="big">📭</div>No activities match.</div>';
+  renderExpTab(); renderProjTab(); if (PG.tab === 'chart') renderPgCharts();
 }
+/* ── Progress by project (FIC): budget, spending, physical progress and each focal person's share ── */
+function renderProjTab() {
+  const host = $('pgProj'); if (!host) return;
+  const A = actsP().filter(a => msHas('msFic', a.fic)), g = {};
+  A.forEach(a => { (g[a.fic] = g[a.fic] || []).push(a); });
+  const list = Object.keys(g).map(fic => ({ fic, name: PROJECTS[fic] || ('FIC ' + fic), acts: g[fic], t: sumA(g[fic]) })).sort((x, y) => y.t.budget - x.t.budget);
+  if (!list.length) { host.innerHTML = '<div class="empty"><div class="big">📭</div>No projects for this selection.</div>'; return; }
+  const T = sumA(A), SK = ['Not Started', 'In Progress', 'Completed', 'Delayed'];
+  host.innerHTML = `<div class="dnote" style="margin-bottom:14px"><b>${list.length}</b> ${list.length === 1 ? 'project' : 'projects'} · Nu. ${fm(T.spent)} M of ${fm(T.budget)} M spent (<b>${T.util}%</b>) · physical work about <b>${T.phys}%</b>. Physical progress is weighted by activity budget. Click “View activities” to open a project's activities.</div>
+  <div class="proj-grid">${list.map((p, i) => {
+    const el = p.acts.filter(a => !a.noProgress), divs = Array.from(new Set(p.acts.map(a => a.division))).filter(d => DIVS[d]);
+    const mix = SK.map(k => [k, el.filter(a => a.status === k).length]).filter(x => x[1]);
+    const fm_ = new Map(); el.forEach(a => (a.focals || []).forEach(f => { const o = fm_.get(f.id) || { name:f.name, acts:[] }; o.acts.push(a); fm_.set(f.id, o); }));
+    const people = Array.from(fm_.values()).map(o => ({ name:o.name, n:o.acts.length, t:sumA(o.acts) })).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name));
+    const none = el.filter(a => !a.focalId).length;
+    return `<div class="dcard proj-card" style="--nc:${divs.length === 1 ? DIVS[divs[0]].color : 'var(--accent-blue)'};animation-delay:${Math.min(i, 8) * 50}ms;cursor:default">
+      <div class="proj-top"><span class="tag">FIC ${esc(p.fic)}</span>${divs.map(d => `<span class="tag" style="color:${DIVS[d].color};border-color:${DIVS[d].color}">${esc(DIVS[d].short)}</span>`).join('')}</div>
+      <h4>${esc(p.name)}</h4><div class="sm">${p.t.n} ${p.t.n === 1 ? 'activity' : 'activities'} · ${p.t.done} of ${p.t.ne} completed</div>
+      <div class="mbar"><div class="l"><span>Expenditure · Nu. ${fm(p.t.spent)} of ${fm(p.t.budget)} M</span><b>${p.t.util}%</b></div><div class="bar" style="--bc:var(--accent-blue)"><div style="width:${Math.min(100, p.t.util)}%"></div></div></div>
+      <div class="mbar"><div class="l"><span>Physical progress</span><b>${p.t.phys}%</b></div><div class="bar" style="--bc:var(--accent-green)"><div style="width:${Math.min(100, p.t.phys)}%"></div></div></div>
+      ${mix.length ? `<div class="proj-mix">${mix.map(x => `<span class="tag s-${x[0].replace(/ /g, '')}">${x[1]} ${esc(x[0])}</span>`).join('')}</div>` : ''}
+      <div class="proj-foc"><div class="proj-h">Focal persons · progress on their activities</div>${people.length ? people.map(x => `<div class="proj-p"><span>${esc(x.name)} <span class="muted">· ${x.n} ${x.n === 1 ? 'activity' : 'activities'}</span></span><b>${x.t.phys}%</b><div class="bar" style="--bc:var(--accent-green)"><div style="width:${Math.min(100, x.t.phys)}%"></div></div></div>`).join('') : '<div class="muted" style="font-size:11.5px">No focal persons assigned yet.</div>'}${none && people.length ? `<div class="muted" style="font-size:11.5px;margin-top:4px">${none} ${none === 1 ? 'activity has' : 'activities have'} no focal person.</div>` : ''}</div>
+      <div style="margin-top:12px"><button class="btn ghost sm" onclick="pgOpenProject('${esc(p.fic)}')">View activities →</button></div></div>`; }).join('')}</div>`;
+}
+function pgOpenProject(fic) { MS.msFic = new Set([fic]); pgTab('acts'); renderProgress(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function renderPgCharts() {
   const A = actsP().slice().sort((a, b) => b.budget - a.budget).slice(0, 12), c = chartColors(), lab = A.map(a => a.name.length > 24 ? a.name.slice(0, 22) + '…' : a.name);
   mkChart('pgC1', { type:'bar', data:{ labels:lab, datasets:[{ label:'Budget', data:A.map(a => a.budget), backgroundColor:c.blue, borderRadius:5 }, { label:'Expenditure', data:A.map(a => a.spent), backgroundColor:c.teal, borderRadius:5 }] }, options:{ devicePixelRatio:Math.max(2, window.devicePixelRatio || 1), indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } }, scales:{ x:{ title:{ display:true, text:'Nu. million' } }, y:{ grid:{ display:false }, ticks:{ autoSkip:false, font:{ size:11 } } } } } });
@@ -1845,26 +1965,30 @@ async function saveProgress(key) {
   } catch (e) { btn.disabled = false; btn.textContent = 'Save update'; toast('Could not save: ' + (e.message || e), 7000); }
 }
 /* focal person assignment (Chief of the division / Director for UD / Admin) */
+function focalErr(e) {
+  const m = String((e && (e.message || e.details)) || e);
+  if (/duplicate|unique|23505/i.test(m)) toast('The database still allows only ONE focal person per activity. Admin: run the “multi-focal” SQL shown on the Focal Assignment page, then try again.', 9000);
+  else toast('Could not save: ' + m, 7000);
+}
+const focalRec = (a, st) => ({ activity_key:a.key, activity_name:a.name, division:a.division, staff_id:st.id, focal_name:st.name, assigned_by:ME.name });
+async function focalAdd(a, st) { const row = await Repo.add('portal_focal', { ...focalRec(a, st), assigned_by_id:DEMO ? 'demo' : ME.id }); (S.focal = S.focal || []).push(row); }
+async function focalDrop(key, sid) { for (const f of (S.focal || []).filter(x => x.activity_key === key && x.staff_id === sid)) { await Repo.del('portal_focal', f.id); S.focal = S.focal.filter(x => x.id !== f.id); } }
 function openFocal(key) {
   const a = ACTS().find(x => x.key === key); if (!a || !canAssignFocal(a)) return;
   const pool = S.staff.filter(s => s.division === a.division).sort((x, y) => (x.sort - y.sort) || x.name.localeCompare(y.name));
-  modal('Assign focal person', `<div class="kv" style="margin-bottom:14px"><b>Activity</b><span>${esc(a.name)}</span><b>Division</b><span>${esc(DIVS[a.division].name)}</span></div>
-    <div class="fld"><label>Focal person (the only one who can record physical progress)</label><select id="fo_s"><option value="">— No focal person —</option>${pool.map(s => `<option value="${s.id}" ${a.focalId === s.id ? 'selected' : ''}>${esc(s.name)} — ${esc(s.designation || '')}${s.userId || DEMO ? '' : ' (no login linked yet)'}</option>`).join('')}</select></div>
-    <div class="muted" style="font-size:11.5px">The person must have signed in once with their own username so the portal can link their login to this staff record.</div>`,
+  modal('Assign focal persons', `<div class="kv" style="margin-bottom:14px"><b>Activity</b><span>${esc(a.name)}</span><b>Division</b><span>${esc(DIVS[a.division].name)}</span></div>
+    <div class="fld"><label>Focal persons — tick one or more (each of them can record physical progress)</label><div class="radios fo-pick">${pool.map(s => `<label class="radio"><input type="checkbox" class="fo_c" value="${s.id}" ${isFocal(a, s.id) ? 'checked' : ''}> <span><b>${esc(s.name)}</b> <span class="muted">${esc(s.designation || '')}${s.status === 'out' ? ' · out of office' : ''}${s.userId || DEMO ? '' : ' · no login linked yet'}</span></span></label>`).join('')}</div></div>
+    <div class="muted" style="font-size:11.5px">Each person must have signed in once with their own username so the portal can link their login to their staff record.</div>`,
     `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveFocal('${esc(key)}')">Save</button>`);
 }
 async function saveFocal(key) {
   const a = ACTS().find(x => x.key === key); if (!a || !canAssignFocal(a)) return toast('Not allowed.');
-  const sid = $('fo_s').value, st = S.staff.find(s => s.id === sid), ex = (S.focal || []).find(f => f.activity_key === key);
+  const want = Array.from(document.querySelectorAll('.fo_c:checked')).map(x => x.value), have = (a.focals || []).map(f => f.id);
   try {
-    if (!sid) { if (ex) { await Repo.del('portal_focal', ex.id); S.focal = S.focal.filter(f => f.id !== ex.id); } }
-    else {
-      const rec = { activity_key:key, activity_name:a.name, division:a.division, staff_id:sid, focal_name:st.name, assigned_by:ME.name };
-      if (ex) { await Repo.patch('portal_focal', ex.id, rec); Object.assign(ex, rec); }
-      else { const row = await Repo.add('portal_focal', { ...rec, assigned_by_id:DEMO ? 'demo' : ME.id }); (S.focal = S.focal || []).push(row); }
-    }
-    invalidateActs(); closeModal(); renderAll(); toast(sid ? 'Focal person assigned ✓' : 'Focal person removed');
-  } catch (e) { toast('Could not save: ' + (e.message || e), 7000); }
+    for (const sid of have.filter(x => !want.includes(x))) await focalDrop(key, sid);
+    for (const sid of want.filter(x => !have.includes(x))) { const st = S.staff.find(x => x.id === sid); if (st) await focalAdd(a, st); }
+    invalidateActs(); closeModal(); renderAll(); toast(want.length ? `${want.length} focal ${want.length === 1 ? 'person' : 'persons'} assigned ✓` : 'Focal persons removed');
+  } catch (e) { invalidateActs(); renderAll(); focalErr(e); }
 }
 /* ── Focal Assignment (Chief / officiating Chief) ── */
 function renderFocalSection() {
@@ -1875,22 +1999,28 @@ function renderFocalSection() {
   const q = ($('foSearch').value || '').toLowerCase(), only = $('foOnly').checked;
   body.innerHTML = divs.map(k => {
     const all = ACTS().filter(a => a.division === k && !a.noProgress), rows = all.filter(a => (!q || (a.name + ' ' + a.project).toLowerCase().includes(q)) && (!only || !a.focalId)).sort((x, y) => x.name.localeCompare(y.name));
-    const pool = S.staff.filter(s => s.division === k && s.role !== 'director').sort((x, y) => (x.sort - y.sort) || x.name.localeCompare(y.name)), withF = all.filter(a => a.focalId).length;
-    return `<h4 style="margin:6px 0 8px;color:${DIVS[k].color}">${esc(DIVS[k].name)} <span class="tag" style="margin-left:6px">${withF} of ${all.length} have a focal person</span></h4>` +
-      (rows.length ? `<div style="overflow-x:auto"><table class="fo-tbl"><thead><tr><th>ACTIVITY</th><th>PROJECT (FIC)</th><th>BUDGET (NU. M)</th><th>PHYSICAL</th><th>FOCAL PERSON</th></tr></thead><tbody>${rows.map(a => `<tr class="${a.focalId ? '' : 'nofocal'}"><td><b>${esc(a.name)}</b></td><td>${esc(a.fic || '')}</td><td>${fm(a.budget)}</td><td>${a.physical}% · ${esc(a.status)}</td>
-        <td><select class="filter-select" style="width:auto" onchange="setFocalInline('${esc(a.key)}', this.value)"><option value="">— No focal person —</option>${pool.map(p => `<option value="${p.id}" ${a.focalId === p.id ? 'selected' : ''}>${esc(p.name)}${p.status === 'out' ? ' (out of office)' : ''}${p.userId || DEMO ? '' : ' · no login yet'}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`
+    const pool = S.staff.filter(s => s.division === k && s.role !== 'director').sort((x, y) => (x.sort - y.sort) || x.name.localeCompare(y.name)), withF = all.filter(a => a.focalId).length, multi = all.filter(a => a.focals.length > 1).length;
+    return `<h4 style="margin:6px 0 8px;color:${DIVS[k].color}">${esc(DIVS[k].name)} <span class="tag" style="margin-left:6px">${withF} of ${all.length} have a focal person</span>${multi ? ` <span class="tag" style="margin-left:4px">${multi} with 2 or more</span>` : ''}</h4>` +
+      (rows.length ? `<div style="overflow-x:auto"><table class="fo-tbl"><thead><tr><th>ACTIVITY</th><th>PROJECT (FIC)</th><th>BUDGET (NU. M)</th><th>PHYSICAL</th><th>FOCAL PERSONS (ONE OR MORE)</th></tr></thead><tbody>${rows.map(a => {
+        const ids = new Set(a.focals.map(f => f.id));
+        return `<tr class="${a.focalId ? '' : 'nofocal'}"><td><b>${esc(a.name)}</b></td><td>${esc(a.fic || '')}</td><td>${fm(a.budget)}</td><td>${a.physical}% · ${esc(a.status)}</td>
+        <td><div class="fo-chips">${a.focals.map(f => `<span class="fo-chip">${esc(f.name)}<button type="button" title="Remove ${esc(f.name)}" aria-label="Remove ${esc(f.name)}" onclick="removeFocalInline('${esc(a.key)}','${esc(f.id)}')">✕</button></span>`).join('')}</div>
+        <select class="filter-select" style="width:auto;max-width:100%" onchange="addFocalInline('${esc(a.key)}', this.value)"><option value="">${a.focals.length ? '＋ Add another focal person…' : '＋ Add focal person…'}</option>${pool.filter(p => !ids.has(p.id)).map(p => `<option value="${p.id}">${esc(p.name)}${p.status === 'out' ? ' (out of office)' : ''}${p.userId || DEMO ? '' : ' · no login yet'}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table></div>`
         : '<div class="empty" style="padding:16px"><div class="big">✅</div>Nothing to show for this filter.</div>');
-  }).join('<div style="height:18px"></div>') + '<div class="muted" style="font-size:11.5px;margin-top:12px">Only the focal person you select can record physical progress for that activity. The person must have signed in once so the portal can link their login to their staff record.</div>';
+  }).join('<div style="height:18px"></div>') + '<div class="muted" style="font-size:11.5px;margin-top:12px">You can give an activity two or more focal persons. Each of them can record physical progress for that activity. Every person must have signed in once so the portal can link their login to their staff record.</div>' +
+  (isAdmin() ? `<details class="fo-sql"><summary>Admin: database setting needed for more than one focal person</summary><p class="muted" style="font-size:12px;margin:8px 0">If adding a second focal person shows “only ONE focal person” error, the Supabase table <code>portal_focal</code> has a one-per-activity rule. Run this once in the Supabase SQL editor:</p><pre>select indexname, indexdef from pg_indexes where tablename = 'portal_focal';
+alter table portal_focal drop constraint if exists portal_focal_activity_key_key;
+drop index if exists portal_focal_activity_key_key;
+create unique index if not exists portal_focal_activity_staff_uq on portal_focal (activity_key, staff_id);</pre></details>` : '');
 }
-async function setFocalInline(key, sid) {
+async function addFocalInline(key, sid) {
+  if (!sid) return; const a = ACTS().find(x => x.key === key); if (!a || !canAssignFocal(a)) return toast('Not allowed.');
+  const st = S.staff.find(x => x.id === sid); if (!st || isFocal(a, sid)) return renderAll();
+  try { await focalAdd(a, st); invalidateActs(); renderAll(); toast(`${st.name} added as a focal person ✓`); } catch (e) { invalidateActs(); renderAll(); focalErr(e); }
+}
+async function removeFocalInline(key, sid) {
   const a = ACTS().find(x => x.key === key); if (!a || !canAssignFocal(a)) return toast('Not allowed.');
-  const st = S.staff.find(x => x.id === sid), ex = (S.focal || []).find(f => f.activity_key === key);
-  try {
-    if (!sid) { if (ex) { await Repo.del('portal_focal', ex.id); S.focal = S.focal.filter(f => f.id !== ex.id); } }
-    else { const rec = { activity_key:key, activity_name:a.name, division:a.division, staff_id:sid, focal_name:st.name, assigned_by:ME.name };
-      if (ex) { await Repo.patch('portal_focal', ex.id, rec); Object.assign(ex, rec); } else { const row = await Repo.add('portal_focal', { ...rec, assigned_by_id:DEMO ? 'demo' : ME.id }); (S.focal = S.focal || []).push(row); } }
-    invalidateActs(); renderAll(); toast(sid ? 'Focal person assigned ✓' : 'Focal person removed');
-  } catch (e) { toast('Could not save: ' + (e.message || e), 7000); renderAll(); }
+  try { await focalDrop(key, sid); invalidateActs(); renderAll(); toast('Focal person removed'); } catch (e) { invalidateActs(); renderAll(); focalErr(e); }
 }
 /* Overall Dashboard: latest physical-progress updates with remarks */
 function weekStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
@@ -2114,6 +2244,7 @@ function renderLib(k) {
       <div class="finfo"><h4>${esc(f.title)}</h4>${f.category ? `<div><span class="tag">${esc(f.category)}</span></div>` : ''}${f.description ? `<div class="desc">${esc(f.description)}</div>` : ''}<div class="meta">${isL ? 'Web link' : fsize(f.size)} · ${new Date(f.uploadedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div>
       <div class="fact"><button class="btn sm" onclick="dlFile('${k}','${f.id}')">${isL ? '↗ Open link' : '⬇ Download'}</button>${isMine(f) ? `<span style="display:flex;gap:4px;margin-left:auto"><button class="icon-btn" title="Edit" onclick="openFileEdit('${k}','${f.id}')">✎</button><button class="icon-btn del" title="Delete" onclick="delFile('${k}','${f.id}')">🗑</button></span>` : ''}</div></div></div>`; }).join('')}</div>`
     : `<div class="panel-card empty"><div class="big">${all.length ? '🔎' : L.icon}</div>${all.length ? 'No files match your search.' : `Nothing has been added yet.<br>Click <b>Add file / link</b> to add the first one.`}</div>`}`;
+  if (k === 'docs') qrsMount();
   if (focus) { const i = $('q-' + k); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
   lazyLinkCovers(k);
 }
@@ -2502,6 +2633,328 @@ function renderUpcoming30() {
       <span class="tl-rel ${diff <= 2 ? 'soon' : ''}">${rel}</span>${isMine(e) ? `<span style="display:flex;gap:4px"><button class="icon-btn" onclick="openEvent('${e.id}')">✎</button><button class="icon-btn del" onclick="delEvent('${e.id}')">🗑</button></span>` : ''}</div></div>`; }).join('') : '<div class="panel-card empty"><div class="big">🗓️</div>Nothing is marked for the next 30 days.<br>Use <b>Add important date</b> to add one.</div>';
 }
 
+/* ═══════════ QR STUDIO (panel below the Note for Sanction card) ═══════════ */
+const QRS_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+const QRS_ICONS = {
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+  text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9.5a14 14 0 0 1 18 0M6 13a9.5 9.5 0 0 1 12 0M9.2 16.4a5 5 0 0 1 5.6 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/></svg>'
+};
+const QRS_KNOT = '<svg class="qrs-knot" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 3 53 28 28 53 3 28Z"/><path d="M28 11 45 28 28 45 11 28Z"/><path d="M17 17 39 39M39 17 17 39"/><circle cx="28" cy="28" r="6"/><circle cx="28" cy="28" r="1.6" fill="currentColor"/></svg>';
+const QRS_SOCIAL_RE = /^[^\s\/?#]{1,100}$/;
+const QRS_TYPES = [
+  { id:'url', group:'basic', label:'Website', icon:'globe', field:'Website address', ph:'https://example.com', hint:'Use the full address, starting with https://', mode:'url' },
+  { id:'text', group:'basic', label:'Text', icon:'text', field:'Your text', ph:'Type any message here', hint:'Anything you write is shown to the person who scans.', area:true },
+  { id:'email', group:'basic', label:'Email', icon:'mail', field:'Email address', ph:'name@example.com', hint:'Scanning opens a new email to this address.', mode:'email' },
+  { id:'phone', group:'basic', label:'Phone', icon:'phone', field:'Phone number', ph:'+975 17 123 456', hint:'Include the country code. Bhutan is +975.', mode:'tel' },
+  { id:'wifi', group:'basic', label:'Wi-Fi', icon:'wifi', wifi:true },
+  { id:'facebook', group:'social', label:'Facebook', mono:'f', field:'Username or page link', ph:'yourpage', base:'facebook.com/', build:u => 'https://www.facebook.com/' + u },
+  { id:'instagram', group:'social', label:'Instagram', mono:'Ig', field:'Username or profile link', ph:'yourname', base:'instagram.com/', build:u => 'https://www.instagram.com/' + u },
+  { id:'tiktok', group:'social', label:'TikTok', mono:'Tt', field:'Username or profile link', ph:'yourname', base:'tiktok.com/@', build:u => 'https://www.tiktok.com/@' + u },
+  { id:'youtube', group:'social', label:'YouTube', mono:'Yt', field:'Channel handle or link', ph:'yourchannel', base:'youtube.com/@', build:u => 'https://www.youtube.com/@' + u },
+  { id:'whatsapp', group:'social', label:'WhatsApp', mono:'Wa', field:'WhatsApp number', ph:'+975 17 123 456', hint:'Include the country code. Scanning opens a chat with this number.', whatsapp:true },
+  { id:'telegram', group:'social', label:'Telegram', mono:'Tg', field:'Username or link', ph:'yourname', base:'t.me/', build:u => 'https://t.me/' + u },
+  { id:'x', group:'social', label:'X', mono:'X', field:'Username or profile link', ph:'yourname', base:'x.com/', build:u => 'https://x.com/' + u },
+  { id:'linkedin', group:'social', label:'LinkedIn', mono:'in', field:'Profile name or link', ph:'your-name', base:'linkedin.com/in/', build:u => 'https://www.linkedin.com/in/' + u },
+  { id:'threads', group:'social', label:'Threads', mono:'@', field:'Username or profile link', ph:'yourname', base:'threads.net/@', build:u => 'https://www.threads.net/@' + u },
+  { id:'snapchat', group:'social', label:'Snapchat', mono:'Sc', field:'Username or link', ph:'yourname', base:'snapchat.com/add/', build:u => 'https://www.snapchat.com/add/' + u },
+  { id:'pinterest', group:'social', label:'Pinterest', mono:'Pi', field:'Username or profile link', ph:'yourname', base:'pinterest.com/', build:u => 'https://www.pinterest.com/' + u }
+];
+const QRS_BY_ID = {}; QRS_TYPES.forEach(t => { QRS_BY_ID[t.id] = t; });
+/* portal blues first, then Bhutanese kira maroon and bronze */
+const QRS_FG = [['#0a3f78','Portal deep blue'],['#0a5fa8','Portal blue'],['#0a1f3a','Navy ink'],['#00778c','Portal teal'],['#7a1722','Kira maroon'],['#6e4a0c','Bronze']];
+const QRS_BG = [['#ffffff','White'],['#f0f7ff','Portal ice'],['#f7ecc9','Gold wash']];
+const QRS_STYLES = [['square','Square'],['rounded','Soft'],['dots','Dots']];
+const QRS_EYES = [['maroon','Kira maroon'],['same','Same as code']];
+const QRS_FRAMES = [['blue','Portal blue band'],['red','Dzong red band'],['none','Plain']];
+const QRS_SIZES = [[300,'Small · 300 px'],[600,'Medium · 600 px'],[1200,'Large · 1200 px']];
+const QRS_FRAME_COL = { blue:'#0a3f78', red:'#5a0f1b' };
+const QRS = { logo:null, logoAR:.934, logoTried:false, node:null, open:false, libReady:false, libFail:false, cur:null, timer:null,
+  st:{ type:'url', values:{}, fg:'#0a3f78', bg:'#ffffff', eye:'maroon', style:'rounded', frame:'blue', caption:'Scan me', size:600, logo:true, title:true, titleText:'Department of Water' } };
+class QrsEmpty { constructor(m) { this.message = m; } }
+const qrsQ = r => QRS.node.querySelector('[data-r="' + r + '"]');
+
+function qrsBuild() {
+  const n = document.createElement('div'); n.className = 'qrs';
+  n.innerHTML = `
+  <button type="button" class="qrs-head" data-r="toggle" aria-expanded="false">${QRS_KNOT}
+    <span class="qrs-ttl"><b>QR Studio</b><small>Make a QR code for a web link, Wi-Fi, WhatsApp, e-mail, phone or social page, ready for notices, posters and forms.</small></span>
+    <span class="qrs-go" data-r="gotxt">Open →</span></button>
+  <div class="qrs-weave" aria-hidden="true"></div>
+  <div class="qrs-body" data-r="body" hidden><div class="qrs-grid">
+    <div class="qrs-ctl">
+      <h4 class="qrs-h">What should your code open?</h4>
+      <div class="qrs-eb" style="margin-top:0">Basics</div><div class="qrs-chips" data-r="chips_basic" role="radiogroup" aria-label="Basic code types"></div>
+      <div class="qrs-eb">Social media</div><div class="qrs-chips" data-r="chips_social" role="radiogroup" aria-label="Social media code types"></div>
+      <h4 class="qrs-h">Your details</h4>
+      <div class="qrs-fd" data-r="f_main"><label class="qrs-lbl" data-r="main_label" for="qrs_main">Website address</label>
+        <input class="qrs-in" type="text" id="qrs_main" data-r="main" autocomplete="off" spellcheck="false" inputmode="url">
+        <textarea class="qrs-in" data-r="main_area" hidden spellcheck="false"></textarea><p class="qrs-hint" data-r="main_hint"></p></div>
+      <div class="qrs-fd" data-r="f_msg" hidden><label class="qrs-lbl" for="qrs_msg">Pre-filled message (optional)</label>
+        <textarea class="qrs-in" id="qrs_msg" data-r="msg" placeholder="Kuzuzangpo! I found you through your QR code."></textarea>
+        <p class="qrs-hint">People see this ready to send when they open the chat.</p></div>
+      <div data-r="f_wifi" hidden>
+        <div class="qrs-fd"><label class="qrs-lbl" for="qrs_wn">Network name (SSID)</label><input class="qrs-in" type="text" id="qrs_wn" data-r="wifi_name" autocomplete="off" placeholder="Your Wi-Fi name"></div>
+        <div class="qrs-fd"><label class="qrs-lbl" for="qrs_ws">Security</label><select class="qrs-in" id="qrs_ws" data-r="wifi_sec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">No password</option></select></div>
+        <div class="qrs-fd" data-r="wifi_pass_wrap"><label class="qrs-lbl" for="qrs_wp">Password</label><input class="qrs-in" type="password" id="qrs_wp" data-r="wifi_pass" autocomplete="off" placeholder="Your Wi-Fi password"></div>
+        <p class="qrs-hint">The password sits inside the code. Share it only with people you trust.</p></div>
+      <h4 class="qrs-h">Style</h4>
+      <div class="qrs-two">
+        <div class="qrs-fd"><span class="qrs-lbl">Code colour</span><div class="qrs-sw" data-r="fg_sw"></div></div>
+        <div class="qrs-fd"><span class="qrs-lbl">Background</span><div class="qrs-sw" data-r="bg_sw"></div></div>
+      </div>
+      <div class="qrs-fd"><span class="qrs-lbl">Custom colours</span><div class="qrs-sw">
+        <span class="qrs-custom"><input type="color" data-r="fg_pick" aria-label="Custom code colour">Code</span>
+        <span class="qrs-custom"><input type="color" data-r="bg_pick" aria-label="Custom background colour">Background</span></div></div>
+      <div class="qrs-two">
+        <div class="qrs-fd"><span class="qrs-lbl">Dot shape</span><div class="qrs-seg" data-r="seg_style"></div></div>
+        <div class="qrs-fd"><span class="qrs-lbl">Corner eyes</span><div class="qrs-seg" data-r="seg_eye"></div></div>
+      </div>
+      <div class="qrs-fd"><span class="qrs-lbl">Add to the code (optional)</span>
+        <label class="qrs-tick"><input type="checkbox" data-r="opt_logo" checked><span>RGoB emblem in the centre</span></label>
+        <label class="qrs-tick"><input type="checkbox" data-r="opt_title" checked><span>Name on top</span></label>
+        <input class="qrs-in" type="text" data-r="title_text" maxlength="28" autocomplete="off" placeholder="Department of Water" aria-label="Name shown on top" style="margin-top:6px">
+        <p class="qrs-hint">Tick or untick as you need. For personal codes, untick both or type your own name on top.</p></div>
+      <div class="qrs-fd"><span class="qrs-lbl">Frame</span><div class="qrs-seg" data-r="seg_frame"></div></div>
+      <div class="qrs-fd" data-r="f_caption"><label class="qrs-lbl" for="qrs_cap">Frame caption</label><input class="qrs-in" type="text" id="qrs_cap" data-r="caption" maxlength="28" autocomplete="off" placeholder="Scan me"></div>
+      <div class="qrs-fd"><span class="qrs-lbl">Image size</span><div class="qrs-seg" data-r="seg_size"></div></div>
+    </div>
+    <div class="qrs-prev">
+      <h4 class="qrs-h">Live preview</h4>
+      <div class="qrs-stage"><div data-r="wrap" aria-live="polite"></div></div>
+      <div class="qrs-enc" data-r="encoded" hidden><label class="qrs-lbl" for="qrs_enc">Your code opens</label>
+        <div class="rw"><input class="qrs-in" type="text" id="qrs_enc" data-r="encoded_val" readonly><button class="btn ghost" data-r="copy" type="button">Copy</button></div></div>
+      <p class="qrs-st" data-r="status" role="status"></p>
+      <div class="qrs-btns"><button class="btn" data-r="dl_png" type="button" disabled>⬇ Save PNG</button><button class="btn ghost" data-r="dl_svg" type="button" disabled>⬇ Save SVG</button></div>
+      <p class="qrs-note">Made in your browser. What you type here is not uploaded or stored anywhere. Test every code with a phone before you print it.</p>
+    </div></div></div>`;
+  QRS.node = n;
+  const st = QRS.st;
+  QRS_TYPES.forEach(t => {
+    const lab = document.createElement('label'); lab.className = 'qrs-chip';
+    const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'qrs_type'; inp.value = t.id; inp.checked = t.id === st.type;
+    const ico = t.icon ? `<span class="qrs-ico">${QRS_ICONS[t.icon]}</span>` : `<span class="qrs-ico soc">${esc(t.mono)}</span>`;
+    lab.appendChild(inp); lab.insertAdjacentHTML('beforeend', `<span class="bx">${ico}<span class="lb">${esc(t.label)}</span></span>`);
+    qrsQ(t.group === 'basic' ? 'chips_basic' : 'chips_social').appendChild(lab);
+    inp.addEventListener('change', () => { if (inp.checked) qrsSetType(t.id); });
+  });
+  const sw = (host, list, key, pick) => list.forEach(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.style.background = p[0]; b.setAttribute('aria-label', p[1]); b.title = p[1]; b.dataset.color = p[0];
+    b.addEventListener('click', () => { st[key] = p[0]; qrsQ(pick).value = p[0]; qrsSyncSw(); qrsSchedule(); }); qrsQ(host).appendChild(b);
+  });
+  sw('fg_sw', QRS_FG, 'fg', 'fg_pick'); sw('bg_sw', QRS_BG, 'bg', 'bg_pick');
+  const seg = (host, name, list, key, num) => list.forEach(o => {
+    const l = document.createElement('label'), i = document.createElement('input'); i.type = 'radio'; i.name = name; i.value = o[0]; i.checked = String(st[key]) === String(o[0]);
+    const s = document.createElement('span'); s.textContent = o[1]; l.appendChild(i); l.appendChild(s); qrsQ(host).appendChild(l);
+    i.addEventListener('change', () => { if (i.checked) { st[key] = num ? Number(o[0]) : o[0]; if (key === 'frame') qrsSyncCaption(); qrsSchedule(); } });
+  });
+  seg('seg_style', 'qrs_style', QRS_STYLES, 'style'); seg('seg_eye', 'qrs_eye', QRS_EYES, 'eye'); seg('seg_frame', 'qrs_frame', QRS_FRAMES, 'frame'); seg('seg_size', 'qrs_size', QRS_SIZES, 'size', true);
+  qrsQ('caption').value = st.caption; qrsQ('fg_pick').value = st.fg; qrsQ('bg_pick').value = st.bg; qrsSyncSw(); qrsSyncCaption();
+  ['main', 'main_area', 'msg', 'wifi_name', 'wifi_pass'].forEach(r => qrsQ(r).addEventListener('input', () => qrsSchedule()));
+  qrsQ('wifi_sec').addEventListener('change', () => { qrsQ('wifi_pass_wrap').hidden = qrsQ('wifi_sec').value === 'nopass'; qrsSchedule(); });
+  qrsQ('caption').addEventListener('input', () => { st.caption = qrsQ('caption').value; qrsSchedule(); });
+  qrsQ('fg_pick').addEventListener('input', () => { st.fg = qrsQ('fg_pick').value; qrsSyncSw(); qrsSchedule(); });
+  qrsQ('bg_pick').addEventListener('input', () => { st.bg = qrsQ('bg_pick').value; qrsSyncSw(); qrsSchedule(); });
+  qrsQ('dl_png').addEventListener('click', () => qrsSave('png')); qrsQ('dl_svg').addEventListener('click', () => qrsSave('svg'));
+  qrsQ('copy').addEventListener('click', () => {
+    const el = qrsQ('encoded_val'), ok = () => qrsStatus('Copied to clipboard', 'ok'), fb = () => { el.focus(); el.select(); qrsStatus('Press Ctrl+C to copy the selected text.', ''); };
+    try { navigator.clipboard.writeText(el.value).then(ok, fb); } catch (e) { fb(); }
+  });
+  qrsQ('title_text').value = st.titleText;
+  qrsQ('opt_logo').addEventListener('change', () => { st.logo = qrsQ('opt_logo').checked; qrsSchedule(true); });
+  qrsQ('opt_title').addEventListener('change', () => { st.title = qrsQ('opt_title').checked; qrsQ('title_text').hidden = !st.title; qrsSchedule(true); });
+  qrsQ('title_text').addEventListener('input', () => { st.titleText = qrsQ('title_text').value; qrsSchedule(); });
+  qrsPrepLogo();
+  qrsQ('toggle').addEventListener('click', qrsToggle);
+  qrsSetType('url');
+}
+function qrsPrepLogo() {
+  if (QRS.logo || QRS.logoTried) return; QRS.logoTried = true;
+  const im = new Image();
+  im.onload = () => { try { const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * im.naturalHeight / im.naturalWidth); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); QRS.logo = c.toDataURL('image/png'); QRS.logoAR = c.height / c.width; qrsSchedule(true); } catch (e) {} };
+  im.src = LOGO;
+}
+function qrsMount() { const slot = $('qrs-slot'); if (!slot) return; if (!QRS.node) qrsBuild(); slot.appendChild(QRS.node); }
+function qrsToggle() {
+  QRS.open = !QRS.open; qrsQ('body').hidden = !QRS.open; qrsQ('toggle').setAttribute('aria-expanded', String(QRS.open)); qrsQ('gotxt').textContent = QRS.open ? 'Close ✕' : 'Open →';
+  if (QRS.open && !QRS.libReady) qrsLoad();
+}
+function qrsLoad() {
+  qrsStatus('Loading QR engine…', '');
+  loadScript(QRS_LIB).then(() => {
+    try { if (window.TextEncoder) qrcode.stringToBytes = s => Array.prototype.slice.call(new TextEncoder().encode(s)); } catch (e) {}
+    QRS.libReady = true; QRS.libFail = false; qrsSchedule(true);
+  }).catch(() => { QRS.libFail = true; loadScript.c && delete loadScript.c[QRS_LIB]; qrsStatus('Could not load the QR engine. Check your internet connection and reopen this panel.', 'error'); });
+}
+function qrsSyncSw() {
+  const st = QRS.st;
+  QRS.node.querySelectorAll('[data-r="fg_sw"] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color.toLowerCase() === st.fg.toLowerCase())));
+  QRS.node.querySelectorAll('[data-r="bg_sw"] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color.toLowerCase() === st.bg.toLowerCase())));
+}
+function qrsSyncCaption() { qrsQ('f_caption').hidden = QRS.st.frame === 'none'; }
+function qrsMainEl() { return QRS_BY_ID[QRS.st.type].area ? qrsQ('main_area') : qrsQ('main'); }
+function qrsSetType(id) {
+  const st = QRS.st, prev = QRS_BY_ID[st.type];
+  if (!prev.wifi) st.values[prev.id] = qrsMainEl().value;
+  st.type = id; const t = QRS_BY_ID[id];
+  qrsQ('f_wifi').hidden = !t.wifi; qrsQ('f_main').hidden = !!t.wifi; qrsQ('f_msg').hidden = !t.whatsapp;
+  if (!t.wifi) {
+    qrsQ('main_label').textContent = t.field;
+    qrsQ('main').hidden = !!t.area; qrsQ('main_area').hidden = !t.area;
+    qrsQ('main').placeholder = t.ph || ''; qrsQ('main_area').placeholder = t.ph || '';
+    qrsQ('main').setAttribute('inputmode', t.mode === 'email' ? 'email' : t.mode === 'tel' ? 'tel' : t.mode === 'url' ? 'url' : 'text');
+    qrsMainEl().value = st.values[id] || '';
+    qrsQ('main_hint').textContent = t.hint || (t.base ? 'Paste a full link, or just your name. Your code opens ' + t.base + 'yourname' : '');
+  }
+  qrsSchedule(true);
+}
+const qrsWifiEsc = v => v.replace(/([\\;,:"])/g, '\\$1');
+function qrsUrl(v) {
+  let u; try { u = new URL(v); } catch (e) { throw new Error('Enter a full web address, such as https://example.com'); }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('Web addresses must start with http:// or https://');
+  return v;
+}
+function qrsPayload() {
+  const st = QRS.st, t = QRS_BY_ID[st.type];
+  if (t.wifi) {
+    const ssid = qrsQ('wifi_name').value.trim(), sec = qrsQ('wifi_sec').value, pw = qrsQ('wifi_pass').value;
+    if (!ssid) throw new QrsEmpty('Enter the network name and your code appears here.');
+    if (sec !== 'nopass' && !pw) throw new QrsEmpty('Enter the password, or choose No password.');
+    return 'WIFI:T:' + sec + ';S:' + qrsWifiEsc(ssid) + ';P:' + (sec === 'nopass' ? '' : qrsWifiEsc(pw)) + ';;';
+  }
+  const v = qrsMainEl().value.trim();
+  if (!v) throw new QrsEmpty('Fill in your details and your code appears here.');
+  if (t.id === 'text') return v;
+  if (t.id === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new Error('That email address looks incomplete.'); return 'mailto:' + v; }
+  if (t.id === 'phone') { const p = v.replace(/[^\d+]/g, ''); if (p.replace(/\D/g, '').length < 5) throw new Error('That phone number looks too short.'); return 'tel:' + p; }
+  if (t.whatsapp) {
+    const d = v.replace(/\D/g, ''); if (d.length < 6 || d.length > 15) throw new Error('Enter the number with its country code, for example +975 17 123 456.');
+    const m = qrsQ('msg').value.trim(); return 'https://wa.me/' + d + (m ? '?text=' + encodeURIComponent(m) : '');
+  }
+  if (t.id === 'url') return qrsUrl(v);
+  if (/^https?:\/\//i.test(v)) return qrsUrl(v);
+  if (/^[\w.-]+\.[a-z]{2,}\//i.test(v)) return qrsUrl('https://' + v);
+  const u = v.replace(/^@+/, '').replace(/^\/+|\/+$/g, '');
+  if (!QRS_SOCIAL_RE.test(u)) throw new Error('Use just your username with no spaces, or paste the full profile link.');
+  return t.build(u);
+}
+function qrsRR(x, y, w, h, r) { return `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 -${r},${r}h${-(w - 2 * r)}a${r},${r} 0 0 1 -${r},-${r}v${-(h - 2 * r)}a${r},${r} 0 0 1 ${r},-${r}z`; }
+function qrsShapes(qr, st) {
+  const n = qr.getModuleCount(), eyeCol = st.eye === 'maroon' ? '#7a1722' : st.fg;
+  const fin = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+  const dark = (r, c) => qr.isDark(r, c) && !fin(r, c);
+  let d = '', e = '', r, c;
+  for (r = 0; r < n; r++) {
+    if (st.style === 'square') { c = 0; while (c < n) { if (dark(r, c)) { const s = c; while (c < n && dark(r, c)) c++; d += `M${s},${r}h${c - s}v1h${s - c}z`; } else c++; } }
+    else for (c = 0; c < n; c++) { if (!dark(r, c)) continue; d += st.style === 'rounded' ? qrsRR(c + .03, r + .03, .94, .94, .32) : `M${c + .05},${r + .5}a.45,.45 0 1 0 .9,0a.45,.45 0 1 0 -.9,0z`; }
+  }
+  [[0, 0], [n - 7, 0], [0, n - 7]].forEach(p => {
+    e += st.style === 'square' ? `M${p[0]},${p[1]}h7v7h-7zM${p[0] + 1},${p[1] + 1}h5v5h-5zM${p[0] + 2},${p[1] + 2}h3v3h-3z`
+      : qrsRR(p[0], p[1], 7, 7, 1.9) + qrsRR(p[0] + 1, p[1] + 1, 5, 5, 1.1) + qrsRR(p[0] + 2, p[1] + 2, 3, 3, .9);
+  });
+  const ce = st.style === 'square' ? ' shape-rendering="crispEdges"' : '';
+  return `<path fill="${st.fg}"${ce} d="${d}"/><path fill="${eyeCol}" fill-rule="evenodd"${ce} d="${e}"/>`;
+}
+function qrsMix(hex, to, t) { const a = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16)), b = [1, 3, 5].map(i => parseInt(to.substr(i, 2), 16)); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function qrsBadge(c, n) {
+  const st = QRS.st; if (!st.logo || !QRS.logo) return '';
+  const r = n * .125, w = r * 1.72, h = w * QRS.logoAR;
+  return `<circle cx="${c}" cy="${c}" r="${r + .55}" fill="${st.bg}"/><circle cx="${c}" cy="${c}" r="${r}" fill="#ffffff" stroke="#c8901a" stroke-width=".42"/><circle cx="${c}" cy="${c}" r="${r - .45}" fill="none" stroke="#e9c978" stroke-width=".14"/><image href="${QRS.logo}" x="${c - w / 2}" y="${c - h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
+}
+function qrsRibbon(text, ly, W, fsMax) {
+  const fs = Math.min(fsMax, (W * .56) / (text.length * .7)), cy = ly + fs * .34, cx = W / 2, tw = text.length * fs * .7, lx1 = cx - tw / 2 - 2.4, lx2 = cx + tw / 2 + 2.4;
+  const dm = (x, y, r) => `<path d="M${x},${y - r}l${r},${r}l${-r},${r}l${-r},${-r}z" fill="url(#gd)"/>`, ff = `font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${fs.toFixed(2)}" letter-spacing=".22" text-anchor="middle"`;
+  return `<path d="M${4.8},${ly}H${lx1 - 1.2}M${lx2 + 1.2},${ly}H${W - 4.8}" stroke="url(#gd)" stroke-width=".2"/>` + dm(lx1, ly, .62) + dm(lx2, ly, .62) +
+    `<text x="${cx + .08}" y="${cy + .14}" ${ff} fill="#000" fill-opacity=".55">${esc(text)}</text><text x="${cx}" y="${cy}" ${ff} fill="url(#gd)">${esc(text)}</text>`;
+}
+function qrsCompose(qr, px) {
+  const st = QRS.st, n = qr.getModuleCount(), q = 4, tot = n + 2 * q, title = st.title ? st.titleText.trim().slice(0, 28) : '';
+  const inner = `<rect width="${tot}" height="${tot}" fill="${st.bg}"/><g transform="translate(${q},${q})">${qrsShapes(qr, st)}</g>` + qrsBadge(tot / 2, n);
+  let W = tot, H = tot, body = inner;
+  if (st.frame === 'none') {
+    if (title) {
+      const topH = 6.6, fs = Math.min(2.7, (W * .84) / (title.length * .7));
+      H = tot + topH;
+      body = `<rect width="${W}" height="${H}" fill="${st.bg}"/><text x="${W / 2}" y="${topH * .64}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${fs.toFixed(2)}" letter-spacing=".2" fill="${st.fg}">${esc(title)}</text><g transform="translate(0,${topH})">${inner}</g>`;
+    }
+  } else {
+    const b = 3.8, tb = title ? 7.6 : b, cap = st.caption.trim().slice(0, 28), capH = cap ? 7.6 : b, base = QRS_FRAME_COL[st.frame] || QRS_FRAME_COL.blue;
+    W = tot + 2 * b; H = tot + tb + capH;
+    const lite = qrsMix(base, '#ffffff', .22), dark = qrsMix(base, '#000000', .42);
+    const defs = `<defs>
+      <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lite}"/><stop offset=".45" stop-color="${base}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="gd" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H}"><stop offset="0" stop-color="#fbe8a0"/><stop offset=".3" stop-color="#d9a62e"/><stop offset=".55" stop-color="#f4d982"/><stop offset=".8" stop-color="#b8821c"/><stop offset="1" stop-color="#e9c46a"/></linearGradient>
+      <radialGradient id="rv" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff4c8"/><stop offset=".45" stop-color="#d9a62e"/><stop offset="1" stop-color="#7a5208"/></radialGradient>
+      <pattern id="wv" width="1.1" height="1.1" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.1" height="1.1" fill="none"/><rect width=".55" height="1.1" fill="#fff" opacity=".07"/><rect x=".55" width=".55" height="1.1" fill="#000" opacity=".08"/></pattern>
+      <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <filter id="ds" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy=".3" stdDeviation=".4" flood-color="#000" flood-opacity=".55"/></filter>
+    </defs>`;
+    let dia = '', x, y; const s = .5, add = (cx, cy) => { dia += `M${cx},${cy - s}l${s},${s}l${-s},${s}l${-s},${-s}z`; };
+    for (x = 4; x < W - 3.4; x += 2) { if (!title) add(x, 2.3); if (!cap) add(x, H - 2.3); }
+    for (y = tb + 1; y < tb + tot; y += 2) { add(2.3, y); add(W - 2.3, y); }
+    const rivet = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r=".72" fill="url(#rv)" stroke="#4a3004" stroke-width=".12"/>`;
+    body = defs +
+      `<rect width="${W}" height="${H}" rx="1.8" fill="url(#bd)"/><rect width="${W}" height="${H}" rx="1.8" fill="url(#wv)"/>` +
+      `<rect width="${W}" height="${H * .5}" rx="1.8" fill="url(#sh)"/>` +
+      `<rect x=".18" y=".18" width="${W - .36}" height="${H - .36}" rx="1.65" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".18"/>` +
+      `<rect x="1.1" y="1.1" width="${W - 2.2}" height="${H - 2.2}" rx=".8" fill="none" stroke="url(#gd)" stroke-width=".34"/>` +
+      `<path d="${dia}" fill="url(#gd)"/>` + rivet(2.3, 2.3) + rivet(W - 2.3, 2.3) + rivet(2.3, H - 2.3) + rivet(W - 2.3, H - 2.3) +
+      `<rect x="${b}" y="${tb}" width="${tot}" height="${tot}" fill="#000" filter="url(#ds)"/>` +
+      `<rect x="${b - .4}" y="${tb - .4}" width="${tot + .8}" height="${tot + .8}" fill="none" stroke="url(#gd)" stroke-width=".26"/>` +
+      `<g transform="translate(${b},${tb})">${inner}</g>` +
+      `<rect x="${b}" y="${tb}" width="${tot}" height="${tot}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".14"/>`;
+    if (title) body += qrsRibbon(title, tb / 2, W, 2.6);
+    if (cap) body += qrsRibbon(cap, tb + tot + capH / 2, W, 2.7);
+  }
+  const h = Math.round(px * H / W);
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${px}" height="${h}" viewBox="0 0 ${W} ${H}">${body}</svg>`, w: px, h };
+}
+function qrsLum(hex) { const v = [1, 3, 5].map(i => { const c = parseInt(hex.substr(i, 2), 16) / 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
+const qrsContrast = (a, b) => { const x = qrsLum(a), y = qrsLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function qrsStatus(msg, kind) { if (!QRS.node) return; const s = qrsQ('status'); s.textContent = msg; s.className = 'qrs-st' + (kind ? ' ' + kind : ''); }
+function qrsEmptyView(msg, kind) {
+  QRS.cur = null;
+  qrsQ('wrap').innerHTML = '<div class="qrs-empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M32 4 60 32 32 60 4 32Z"/><path d="M32 14 50 32 32 50 14 32Z"/><path d="M22 22 42 42M42 22 22 42"/><circle cx="32" cy="32" r="4"/></svg><span></span></div>';
+  qrsQ('wrap').querySelector('span').textContent = msg;
+  qrsQ('encoded').hidden = true; qrsQ('dl_png').disabled = true; qrsQ('dl_svg').disabled = true;
+  qrsStatus(kind === 'error' ? msg : '', kind);
+}
+function qrsRender() {
+  if (!QRS.node || !QRS.open) return;
+  if (!QRS.libReady) { if (!QRS.libFail) qrsStatus('Loading QR engine…', ''); return; }
+  const st = QRS.st;
+  try {
+    const payload = qrsPayload(), qr = qrcode(0, st.logo ? 'H' : (payload.length > 140 ? 'M' : 'Q'));
+    try { qr.addData(payload); qr.make(); } catch (e) { throw new Error('That is too long for a QR code' + (st.logo ? ' with a logo. Shorten it or untick the emblem.' : '. Shorten it and try again.')); }
+    const out = qrsCompose(qr, st.size); QRS.cur = { qr, payload };
+    qrsQ('wrap').innerHTML = ''; const card = document.createElement('div'); card.className = 'qrs-card' + (st.frame === 'none' ? ' plain' : ''); const img = document.createElement('img'); img.alt = 'QR code preview';
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qrsCompose(qr, 680).svg); card.appendChild(img); qrsQ('wrap').appendChild(card);
+    qrsQ('encoded_val').value = payload; qrsQ('encoded').hidden = false; qrsQ('dl_png').disabled = false; qrsQ('dl_svg').disabled = false;
+    const eye = st.eye === 'maroon' ? '#7a1722' : st.fg;
+    if (qrsLum(st.fg) > qrsLum(st.bg) || qrsLum(eye) > qrsLum(st.bg)) qrsStatus('Use a code colour darker than the background, or phones may not read it.', 'warn');
+    else if (Math.min(qrsContrast(st.fg, st.bg), qrsContrast(eye, st.bg)) < 4) qrsStatus('Low contrast. A darker code colour will scan more reliably.', 'warn');
+    else qrsStatus('Ready · saves at ' + out.w + ' × ' + out.h + ' px', 'ok');
+  } catch (e) { if (e instanceof QrsEmpty) qrsEmptyView(e.message, ''); else qrsEmptyView(e.message || 'Something went wrong. Please try again.', 'error'); }
+}
+function qrsSchedule(now) { clearTimeout(QRS.timer); if (now) qrsRender(); else QRS.timer = setTimeout(qrsRender, 110); }
+function qrsToPng(svg, w, h) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); c.toBlob(b => b ? res(b) : rej(new Error('png')), 'image/png'); };
+    img.onerror = () => rej(new Error('png')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+async function qrsSave(kind) {
+  if (!QRS.cur) return;
+  const out = qrsCompose(QRS.cur.qr, QRS.st.size), name = 'DoW_QR_' + QRS.st.type + '.' + kind;
+  try {
+    const blob = kind === 'svg' ? new Blob([out.svg], { type: 'image/svg+xml' }) : await qrsToPng(out.svg, out.w, out.h);
+    saveBlob(blob, name); qrsStatus('Saved ' + name, 'ok'); toast('QR code saved');
+  } catch (e) { qrsStatus('Could not save the file. Please try again.', 'error'); }
+}
+
 /* ═══════════ FILL-IN FORMS → Word (.docx) + PDF ═══════════ */
 LIBS_URL.docx = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
 LIBS_URL.jspdf = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
@@ -2519,7 +2972,8 @@ function saveBlob(blob, name) { const u = URL.createObjectURL(blob), a = documen
 function formStrip(k) {
   const items = { docs: [['sanction', '📝', 'Note for Sanction of Expenditure', 'Fill in the form online and get it ready to print as a Word or PDF file (FAM 4.3).']], forms: [['permit', '💧', 'Water Abstraction Permit', 'Fill in the permit holder, source, limit and period, then download the permit as Word or PDF.'], ['leave', '🏖️', 'Leave Application Form', 'Fill in your leave details and download the completed form as Word or PDF.']] }[k];
   if (!items) return '';
-  return `<div class="gen-strip">${items.map(i => `<button class="gen-card" onclick="openForm('${i[0]}')"><span class="gi">${i[1]}</span><span><b>${i[2]}</b><small>${i[3]}</small></span><span class="go">Fill in &amp; download →</span></button>`).join('')}</div>`;
+  const slot = k === 'docs' ? '<div id="qrs-slot"></div>' : '';
+  return `<div class="gen-strip">${items.map(i => `<button class="gen-card" onclick="openForm('${i[0]}')"><span class="gi">${i[1]}</span><span><b>${i[2]}</b><small>${i[3]}</small></span><span class="go">Fill in &amp; download →</span></button>`).join('')}</div>${slot}`;
 }
 function supervisorOf(s) { if (!s) return ''; if (s.role === 'director') return ''; const ch = s.division === 'UD' || s.role === 'chief' ? director() : chiefOf(s.division); return ch && ch.id !== s.id ? ch.name : (director() ? director().name : ''); }
 function headOfDivision(s) { if (!s) return ''; if (s.division === 'UD') return s.role === 'director' ? s.name : (director() ? director().name : ''); const ch = chiefOf(s.division); return ch ? ch.name : ''; }
