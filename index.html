@@ -294,6 +294,22 @@ html[data-theme="dark"] .file-card{background:linear-gradient(160deg,rgba(21,42,
 .up-row{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-card2);margin-top:8px}
 .up-row .fn{grid-column:1/-1;font-size:11px;color:var(--text-dim);font-family:var(--font-mono);word-break:break-all}
 
+/* leadership dashboard */
+#pgLead{display:none}
+#pgDrill{display:none;margin-bottom:12px;gap:12px;align-items:center}
+#sec-progress.drill #pgDrill{display:flex}
+#sec-progress.drill #pgNote,#sec-progress.drill #pgKpis,#sec-progress.drill #pgDivCards,#sec-progress.drill .tabs,#sec-progress.drill .lib-bar,#sec-progress.drill .pg-full{display:none!important}
+#sec-progress.lead #pgLead{display:block}
+#sec-progress.lead #pgNote,#sec-progress.lead #pgKpis,#sec-progress.lead #pgDivCards,#sec-progress.lead .tabs,#sec-progress.lead .panel,#sec-progress.lead .pg-full{display:none!important}
+.ld-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ld-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px;margin-bottom:16px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);border-left:6px solid var(--hc);box-shadow:var(--sh-1)}
+.ld-head h3{font-family:var(--font-display);font-size:21px;line-height:1.25}
+.ld-head div div,.ld-head>div>div{font-size:12px;color:var(--text-dim);margin-top:3px}
+.ld-head .ld-flags{display:flex;gap:22px;margin:0}
+.ld-flags span{display:flex;flex-direction:column;align-items:center;font-size:11px}.ld-flags b{font-size:26px;line-height:1.1;color:var(--text-primary)}
+.ld-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ld-grid .ld-wide{grid-column:span 2}.ld-grid .ld-full{grid-column:1/-1}
+@media (max-width:1100px){.ld-grid{grid-template-columns:minmax(0,1fr)}.ld-grid .ld-wide{grid-column:auto}}
 /* PROGRESS */
 .pg-div{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:16px}
 .dcard{--nc:var(--accent-blue);background:var(--bg-card);border:1px solid var(--border);border-top:4px solid var(--nc);border-radius:12px;padding:14px 16px;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s;box-shadow:var(--sh-1);animation:fadeInUp .45s var(--ease) both}
@@ -904,8 +920,10 @@ html[data-theme="dark"] .qrs-h{color:var(--text-primary)}
     <div id="sec-progress" class="section">
       <div class="section-header">
         <div class="section-title">📈 <span>Progress Dashboard</span> — Money Used &amp; Work Done</div>
-        <div class="hdr-actions"><div class="section-badge" id="pgBadge">ALL DIVISIONS</div><button class="btn ghost sm" onclick="downloadProgress()">⬇ Progress (Excel)</button><button class="btn ghost sm" onclick="downloadCharts()">🖼 Charts (PNG)</button><button class="btn sm admin-only" onclick="openExpUpload()">📊 Upload expenditure</button></div>
+        <div class="hdr-actions"><div class="section-badge" id="pgBadge">ALL DIVISIONS</div><button class="btn ghost sm admin-only" id="pgPrev" onclick="ldPreview()">👁 Director / Chief view</button><button class="btn ghost sm pg-full" onclick="downloadProgress()">⬇ Progress (Excel)</button><button class="btn ghost sm pg-full" onclick="downloadCharts()">🖼 Charts (PNG)</button><button class="btn sm admin-only" onclick="openExpUpload()">📊 Upload expenditure</button></div>
       </div>
+      <div id="pgLead"></div>
+      <div id="pgDrill"><button class="btn ghost sm" onclick="ldBack()">← Back to dashboard</button> <b id="pgDrillName"></b></div>
       <div class="dnote" id="pgNote"></div>
       <div class="kpi-grid" id="pgKpis"></div>
       <div class="pg-div" id="pgDivCards"></div>
@@ -1385,7 +1403,7 @@ function appInit() {
 
 function go(sec, noHash) {
   if (sec === 'focal' && !canFocalSection()) sec = 'dashboard';
-  UI.section = sec;
+  UI.section = sec; PG.drill = null;
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + sec));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.s === sec));
   document.body.classList.remove('menu-open');
@@ -1421,7 +1439,7 @@ function toggleTheme() {
 }
 
 /* division filter */
-function setDiv(d) { UI.div = d; $('divSel').value = d; renderAll(); }
+function setDiv(d) { UI.div = d; PG.ld = d; PG.drill = null; $('divSel').value = d; renderAll(); }
 function divbarHTML() {
   const items = [['ALL','All Divisions','var(--c-ALL)']].concat(DIV_KEYS.map(k => [k, DIVS[k].name, DIVS[k].color]));
   return items.map(([k, n, c]) => `<button class="divpill ${UI.div === k ? 'active' : ''}" style="--dc:${c}" onclick="setDiv('${k}')"><i></i>${esc(n)}</button>`).join('');
@@ -1512,6 +1530,7 @@ function calMove(n) { let m = UI.cal.m + n, y = UI.cal.y; if (m < 0) { m = 11; y
 function calToday() { const d = new Date(); UI.cal = { y:d.getFullYear(), m:d.getMonth(), sel:todayISO() }; renderCalendar(); }
 function renderUpcoming() {
   const t = todayISO(), list = upcoming30().slice(0,8);
+  $('upList').closest('.chart-card').style.display = list.length ? '' : 'none';   // no dates, no space taken
   $('upList').innerHTML = list.length ? list.map(e => { const d = parseISO(e.date < t ? t : e.date), diff = Math.round((d - parseISO(t))/86400000); const rel = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : 'in ' + diff + ' days';
     return `<div class="ev-item" style="--ec:${evColor(e)};cursor:pointer" onclick="go('upcoming')"><div class="up-date"><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-GB',{month:'short'})}</small></div><div class="grow"><div class="t">${esc(e.title)}</div><div class="m">${esc(e.type)} · ${e.division === 'ALL' ? 'Department' : esc(DIVS[e.division].short)} · ${rel}</div></div></div>`; }).join('') : '<div class="empty"><div class="big">🗓️</div>No important dates in the next 30 days.</div>';
 }
@@ -1866,11 +1885,80 @@ const focalDivs = () => { const m = me(), set = new Set(); if (!m) return []; if
 const canFocalSection = () => focalDivs().length > 0;
 const canAssignFocal = a => { if (a.noProgress) return false; if (isAdmin()) return true; return focalDivs().includes(a.division); };
 
+/* ── Leadership view (Director and Chiefs): a charts-only dashboard, with no activity lists ── */
+const PROJECT_SHORT = { '6051':'Water sector climate resilience', '6024':'Water stress adaptation', '6564':'Thimphu–Paro urban resilience', '6254':'Springshed management', '0001':'RGOB nationwide activities', '6921':'Spring source revival', '4708':'Bhutan for Life' };
+const HEALTH_SET = [['On track', 'green'], ['Completed', 'teal'], ['Work ahead of spending', 'blue'], ['Spending ahead of work', 'orange'], ['Delayed', 'red'], ['Not started', 'dim']];
+function leadView() { const m = me(); return !!PG.preview || (!!m && (m.role === 'director' || m.role === 'chief')); }
+function ldDiv(d) { PG.ld = d; renderProgress(); }
+function ldPreview() { PG.preview = !PG.preview; PG.ld = null; renderProgress(); }
+/* clicking a status or a project asks first, then opens just those activities */
+function ldAsk(acts, what) {
+  if (!acts.length) return;
+  PG.pending = { keys:new Set(acts.map(a => a.key)), label:what };
+  modal('View activities?', `<p style="font-size:14px;line-height:1.6"><b>${acts.length}</b> ${acts.length === 1 ? 'activity' : 'activities'} under <b>${esc(what)}</b>. Would you like to go and see ${acts.length === 1 ? 'it' : 'them'}?</p>`,
+    `<button class="btn ghost" onclick="closeModal()">Not now</button><button class="btn" onclick="ldGo()">Go to activities →</button>`);
+}
+function ldGo() { PG.drill = PG.pending; closeModal(); pgTab('acts'); renderProgress(); window.scrollTo({ top:0, behavior:'smooth' }); }
+function ldBack() { PG.drill = null; renderProgress(); }
+const ldPointer = (e, els) => { if (e.native) e.native.target.style.cursor = els.length ? 'pointer' : 'default'; };
+/* writes each value at the end of its bar, so nothing needs hovering */
+const barValues = { id:'barValues', afterDatasetsDraw(ch) {
+  const x = ch.ctx, flat = ch.options.indexAxis === 'y'; x.save(); x.font = "700 11px 'Plus Jakarta Sans',sans-serif"; x.fillStyle = chartColors().text;
+  ch.data.datasets.forEach((d, i) => { if (!ch.isDatasetVisible(i)) return; ch.getDatasetMeta(i).data.forEach((bar, j) => { const t = Math.round(d.data[j]) + '%';
+    x.textAlign = flat ? 'left' : 'center'; x.textBaseline = flat ? 'middle' : 'bottom'; x.fillText(t, bar.x + (flat ? 4 : 0), bar.y - (flat ? 0 : 3)); }); });
+  x.restore(); } };
+function renderLead() {
+  const m = me(); if (!PG.ld) PG.ld = m && m.role === 'chief' ? m.division : UI.div;
+  const d = PG.ld, inDiv = a => d === 'ALL' || a.division === d, A = ACTS().filter(inDiv), T = sumA(A), el = A.filter(a => !a.noProgress), snap = curSnap(), c = chartColors();
+  const where = d === 'ALL' ? 'Whole Department' : DIVS[d].name, gap = Math.round((T.util - T.phys) * 10) / 10;
+  const verdict = !A.length ? ['No budget lines for this selection.', 'dim'] : gap > 15 ? [`Spending is ${Math.round(gap)} points ahead of work done`, 'orange'] : gap < -15 ? [`Work done is ${Math.round(-gap)} points ahead of spending`, 'blue'] : ['Spending and work are moving together', 'green'];
+  const count = n => el.filter(a => health(a)[0] === n).length, late = count('Delayed'), over = count('Spending ahead of work'), idle = count('Not started');
+  $('pgBadge').textContent = d === 'ALL' ? 'ALL DIVISIONS' : DIVS[d].name;
+  const tile = (label, value, unit, sub, col) => `<div class="kpi-card" style="--ca:${col}"><div class="kpi-label">${label}</div><div class="kpi-value">${value}<small>${unit}</small></div><div class="kpi-sub">${sub}</div></div>`;
+  const card = (id, t, sub, h, cls = '') => `<div class="chart-card ${cls}"><div class="chart-title">${t} <span class="sub">${sub}</span></div><div class="chart-box" style="height:${h}px"><canvas id="${id}"></canvas></div></div>`;
+  const g = {}; A.forEach(a => (g[a.fic] = g[a.fic] || []).push(a));
+  const P = Object.keys(g).map(f => ({ f, name:PROJECT_SHORT[f] || 'FIC ' + f, t:sumA(g[f]) })).sort((x, y) => y.t.budget - x.t.budget);
+  $('pgLead').innerHTML = `
+    <div class="ld-pills">${[['ALL', 'All divisions']].concat(DIV_KEYS.filter(k => k !== 'UD').map(k => [k, DIVS[k].short])).map(([k, n]) => `<button class="divpill ${d === k ? 'active' : ''}" style="--dc:${k === 'ALL' ? 'var(--c-ALL)' : DIVS[k].color}" onclick="ldDiv('${k}')"><i></i>${esc(n)}</button>`).join('')}</div>
+    <div class="ld-head" style="--hc:${c[verdict[1]]}"><div><h3>${verdict[0]}</h3><div>${esc(where)} · expenditure as of ${fDate(snap.reportDate)}</div></div>
+      <div class="ld-flags"><span><b style="color:var(--accent-red)">${late}</b>delayed</span><span><b style="color:var(--accent-orange)">${over}</b>spending ahead</span><span><b>${idle}</b>not started</span></div></div>
+    <div class="kpi-grid">${tile('Budget', fm(T.budget), 'Nu. M', `Balance Nu. ${fm(T.bal)} M`, 'var(--accent-blue)')}${tile('Money used', T.util, '%', `Nu. ${fm(T.spent)} M spent`, 'var(--accent-blue)')}${tile('Work done', T.phys, '%', 'physical progress, weighted by budget', 'var(--accent-green)')}${tile('Completed', T.done + ' / ' + T.ne, '', 'activities', 'var(--accent-teal)')}</div>
+    <div class="ld-grid">
+      ${card('ldDivs', 'Divisions', 'MONEY USED VS WORK DONE', 270, 'ld-wide')}
+      ${card('ldHealth', 'Health of activities', 'CLICK A STATUS TO SEE ITS ACTIVITIES', 270)}
+      ${card('ldProj', 'Projects', 'MONEY USED VS WORK DONE · CLICK A NAME', Math.max(270, P.length * 58 + 70), 'ld-wide')}
+      ${card('ldShare', 'Where the budget sits', 'NU. MILLION BY PROJECT', 270)}
+      ${card('ldTrend', 'Expenditure over time', 'NU. MILLION, BY REPORT', 250, 'ld-full')}
+    </div>`;
+  const base = { responsive:true, maintainAspectRatio:false, devicePixelRatio:Math.max(2, window.devicePixelRatio || 1) };
+  const pair = (money, work) => [{ label:'Money used', data:money, backgroundColor:c.blue, borderRadius:5 }, { label:'Work done', data:work, backgroundColor:c.green, borderRadius:5 }];
+  const pctTip = { callbacks:{ label:x => `${x.dataset.label}: ${x.raw}%` } }, ticks = { callback:v => v <= 100 ? v + '%' : '' };
+  const askProject = i => { const p = P[i]; if (p) ldAsk(g[p.f], p.name); };
+  const askHealth = i => { const h = H[i]; if (h) ldAsk(el.filter(a => health(a)[0] === h.n), h.n); };
+  const ks = DIV_KEYS.filter(k => k !== 'UD' && ACTS().some(a => a.division === k)), dt = ks.map(k => sumA(ACTS().filter(a => a.division === k)));
+  const fade = col => ks.map(k => d === 'ALL' || d === k ? col : col + '40');   // the chosen division stands out
+  mkChart('ldDivs', { type:'bar', data:{ labels:ks.map(k => DIVS[k].short), datasets:pair(dt.map(t => t.util), dt.map(t => t.phys)).map(s => Object.assign(s, { backgroundColor:fade(s.backgroundColor) })) }, options:Object.assign({}, base, { scales:{ y:{ min:0, suggestedMax:100, grace:'8%', ticks }, x:{ grid:{ display:false } } }, plugins:{ legend:{ position:'bottom' }, tooltip:pctTip } }), plugins:[barValues] });
+  mkChart('ldProj', { type:'bar', data:{ labels:P.map(p => p.name), datasets:pair(P.map(p => p.t.util), P.map(p => p.t.phys)) }, options:Object.assign({}, base, { indexAxis:'y', layout:{ padding:{ right:34 } }, scales:{ x:{ min:0, suggestedMax:100, ticks }, y:{ grid:{ display:false }, ticks:{ autoSkip:false } } }, plugins:{ legend:{ position:'bottom' }, tooltip:pctTip } }), plugins:[barValues] });
+  const pc = $('ldProj'), rowAt = e => { const ch = charts.ldProj; return ch && e.offsetY >= ch.chartArea.top && e.offsetY <= ch.chartArea.bottom ? ch.scales.y.getValueForPixel(e.offsetY) : null; };
+  if (pc) { pc.onclick = e => { const i = rowAt(e); if (i !== null) askProject(i); }; pc.onmousemove = e => { pc.style.cursor = rowAt(e) === null ? 'default' : 'pointer'; }; }
+  const H = HEALTH_SET.map(([n, col]) => ({ n, col:c[col], v:count(n) })).filter(h => h.v);
+  const ring = (id, labels, data, colors, unit, ask) => mkChart(id, { type:'doughnut', data:{ labels, datasets:[{ data, backgroundColor:colors, borderWidth:0 }] }, options:Object.assign({}, base, { cutout:'60%', onHover:ldPointer, onClick:(e, els) => { if (els.length) ask(els[0].index); }, plugins:{ legend:{ position:'bottom', onClick:(e, item) => ask(item.index), onHover:e => { e.native.target.style.cursor = 'pointer'; }, labels:{ boxWidth:12, font:{ size:11 } } }, tooltip:{ callbacks:{ label:x => `${x.label}: ${unit(x.raw)}` } } } }) });
+  ring('ldHealth', H.map(h => `${h.n} (${h.v})`), H.map(h => h.v), H.map(h => h.col), v => v + (v === 1 ? ' activity' : ' activities'), askHealth);
+  ring('ldShare', P.map(p => `${p.name} (${fm(p.t.budget)})`), P.map(p => +p.t.budget.toFixed(3)), ['#0a84ff', '#15a84e', '#e07800', '#7b5cd6', '#0fa3a3', '#d6457a', '#8a9bb0'], v => 'Nu. ' + fm(v) + ' M', askProject);
+  const by = {}; S.snaps.filter(s => s.id !== 'empty').forEach(s => { if (!by[s.reportDate] || String(s.uploadedAt) >= String(by[s.reportDate].uploadedAt)) by[s.reportDate] = s; });
+  const tr = Object.keys(by).sort().map(k => Object.assign({ k }, sumA(buildActsFrom(by[k], S.updates, S.assign).filter(a => a.division !== 'UD' && inDiv(a)))));
+  mkChart('ldTrend', { type:'line', data:{ labels:tr.map(r => fDate(r.k)), datasets:[{ label:'Spent', data:tr.map(r => +r.spent.toFixed(3)), borderColor:c.orange, backgroundColor:c.orange + '26', fill:true, tension:.25, pointRadius:4 }, { label:'Budget', data:tr.map(r => +r.budget.toFixed(3)), borderColor:c.blue, borderDash:[6, 5], pointRadius:tr.length > 1 ? 0 : 4 }] }, options:Object.assign({}, base, { scales:{ y:{ beginAtZero:true } }, plugins:{ legend:{ position:'bottom' } } }) });
+}
+
 /* ── page ── */
 const PG = { tab:'acts' };
 function pgTab(t) { PG.tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t)); ['acts', 'proj', 'chart', 'exp'].forEach(k => { const el = $('pgP-' + k); if (el) el.classList.toggle('active', k === t); }); if (t === 'proj') renderProjTab(); if (t === 'chart') renderPgCharts(); }
 function renderProgress() {
-  $('pgBadge').textContent = pgDivLabel(); const A = actsP(), T = sumA(A), snap = curSnap(), el = A.filter(a => !a.noProgress);
+  const lead = leadView(), drill = lead ? PG.drill : null; $('sec-progress').classList.toggle('lead', lead && !drill); $('sec-progress').classList.toggle('drill', !!drill);
+  if (drill) $('pgDrillName').textContent = drill.label;
+  $('pgPrev').textContent = PG.preview ? '↩ Back to full view' : '👁 Director / Chief view';
+  if (lead && !drill) return renderLead();
+  $('pgBadge').textContent = pgDivLabel(); const A = drill ? ACTS().filter(a => drill.keys.has(a.key)) : actsP(), T = sumA(A), snap = curSnap(), el = A.filter(a => !a.noProgress);
   const attn = el.filter(a => health(a)[1] === 'warn').length, m = me();
   $('pgNote').innerHTML = `<b>Expenditure report:</b> ${fDate(snap.reportDate)}${snap.id === 'empty' ? ' — none uploaded yet' : ''}. ` + (A.length ? `Nu. ${fm(T.spent)} M of Nu. ${fm(T.budget)} M used (<b>${T.util}%</b>); physical work about <b>${T.phys}%</b>. ${T.util - T.phys > 15 ? 'Spending is ahead of the work on the ground.' : T.phys - T.util > 15 ? 'Work is moving faster than spending.' : 'Spending and work are moving together.'} ${attn ? `<b>${attn}</b> ${attn === 1 ? 'activity needs' : 'activities need'} attention.` : ''}` : 'No activities for this selection.') +
     `<br><span class="muted">${(() => { const mine = m ? ACTS().filter(a => isFocal(a, m.id) && !a.noProgress).length : 0, nof = el.filter(a => !a.focalId).length; return `Physical progress can be recorded only by the <b>focal persons</b> of each activity (one or more), assigned by the Chief of the division.${m ? (mine ? ` You are the focal person for <b>${mine}</b> ${mine === 1 ? 'activity' : 'activities'}.` : '') : ' Your login is not linked to a staff record yet.'}${nof ? ` <b>${nof}</b> ${nof === 1 ? 'activity has' : 'activities have'} no focal person yet.` : ''}${isAdmin() ? ' Admin uploads the weekly Expenditure Report.' : ''}`; })()}</span>`;
@@ -1890,7 +1978,7 @@ function renderProgress() {
   msSync('msFic', 'Project (FIC)', fics.map(f => ({ v:f, t:`FIC ${f} · ${(PROJECTS[f] || '').slice(0, 40)}` })));
   const q = ($('pgSearch').value || '').toLowerCase(), fS = MS.msFocal || new Set();
   const focOk = a => !fS.size || (fS.has('mine') && m2 && isFocal(a, m2.id)) || (fS.has('none') && !a.focalId && !a.noProgress) || (a.focals || []).some(f => fS.has('f:' + f.id));
-  const rows = A.filter(a => (!q || (a.name + a.project).toLowerCase().includes(q)) && msHas('msStatus', a.status) && msHas('msFic', a.fic) && focOk(a)).sort((x, y) => DIV_KEYS.indexOf(x.division) - DIV_KEYS.indexOf(y.division) || x.name.localeCompare(y.name));
+  const rows = A.filter(a => drill || (!q || (a.name + a.project).toLowerCase().includes(q)) && msHas('msStatus', a.status) && msHas('msFic', a.fic) && focOk(a)).sort((x, y) => DIV_KEYS.indexOf(x.division) - DIV_KEYS.indexOf(y.division) || x.name.localeCompare(y.name));
   $('pgTable').innerHTML = rows.length ? `<table class="t resp"><thead><tr><th>Activity</th><th>Division</th><th>Focal persons</th><th class="num">Budget (Nu. M)</th><th class="num">Expenditure</th><th>Spent</th><th>Physical</th><th>Status</th><th>Last update</th><th></th></tr></thead><tbody>${rows.map(a => {
     const u = pct(a.spent, a.budget), h = health(a), can = canUpdateAct(a), sk = a.status.replace(/ /g, '');
     return `<tr><td data-l="Activity"><div class="an">${esc(a.name)}</div><div class="ap">FIC ${esc(a.fic)} · ${esc((a.project || '').slice(0, 58))}</div>${a.remarks ? `<div class="ap">💬 ${esc(a.remarks)}</div>` : ''}</td><td data-l="Division"><span class="tag" style="color:${DIVS[a.division].color};border-color:${DIVS[a.division].color}">${esc(DIVS[a.division].short)}</span></td>
