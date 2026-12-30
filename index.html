@@ -773,6 +773,8 @@ html[data-theme="dark"] .qrs-h{color:var(--text-primary)}
 <style>
 /* equipment */
 table.t.eq-t{min-width:560px}
+.eq-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px;font-size:12.5px}
+.eq-bar select{padding:6px 8px;border-radius:7px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-primary)}
 .eq-t td,.eq-t th{padding:8px 10px;text-align:left;vertical-align:middle}
 .eq-t select,.eq-sel select{padding:6px 8px;border-radius:7px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-primary)}
 .eq-pick{max-height:180px;overflow:auto;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
@@ -2516,9 +2518,12 @@ async function dlFile(k, id) {
 
 /* ═══════════════════ EQUIPMENT ISSUE & RETURN ═══════════════════ */
 const EQ_VIEWERS = ['kyangdon@moenr.gov.bt', 'karma_yangdon@wri-dashboard.bt'];   // see all, cannot approve (keep same as SQL table equipment_viewers)
-const EQ = { items:[], loans:[], busy:{}, tab:'' };
+const EQ = { items:[], loans:[], busy:{}, tab:'', div:'', selRec:new Set(), selItem:new Set() };
+const eqDivName = d => d && DIVS[d] ? DIVS[d].short : 'Not assigned';
+const eqDivOpts = (sel, first) => `<option value="">${first}</option>` + DIV_KEYS.map(k => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(DIVS[k].name)}</option>`).join('');
+const eqPool = (div = EQ.div) => EQ.items.filter(i => !div || (i.division || 'none') === div);
 const EQ_STATES = [['available','Available','green'], ['issued','Issued','blue'], ['pending','Awaiting approval','orange'], ['broken','Not working','red']];
-const EQ_LOAN = { requested:['Waiting for Admin approval','orange'], issued:['With you','blue'], return_requested:['Return waiting for approval','teal'], rejected:['Not approved','red'], returned:['Returned','green'] };
+const EQ_LOAN = { requested:['Waiting for Admin approval','orange'], issued:['With you','blue'], return_requested:['Return waiting for approval','teal'], rejected:['Not approved','red'], returned:['Returned','green'], cancelled:['Cancelled','orange'] };
 const eqSeeAll = () => isAdmin() || (!!ME && EQ_VIEWERS.includes(String(ME.email).toLowerCase()));
 const eqHead = () => !eqSeeAll() && !!me() && (me().role === 'director' || me().role === 'chief');
 const eqMine = () => EQ.loans.filter(l => ME && l.requester === ME.id && ['requested','issued','return_requested','rejected'].includes(l.state) && !(l.state === 'rejected' && Date.now() - new Date(l.requested_at) > 7 * 864e5));
@@ -2527,8 +2532,8 @@ const eqOpen = l => ['requested','issued','return_requested'].includes(l.state);
 const eqStateOf = i => { const s = EQ.busy[i.id]; return s ? (s === 'requested' ? 'pending' : 'issued') : (i.status === 'Working' ? 'available' : 'broken'); };
 const eqCats = () => Array.from(new Set(EQ.items.map(i => i.category))).sort((a, b) => a.localeCompare(b));
 const eqSorted = list => list.slice().sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name, undefined, { numeric:true }));
-function eqCount(cat) {
-  const L = EQ.items.filter(i => !cat || i.category === cat), c = { total:L.length, working:0, notworking:0, available:0, issued:0, pending:0, broken:0 };
+function eqCount(cat, div) {
+  const L = eqPool(div).filter(i => !cat || i.category === cat), c = { total:L.length, working:0, notworking:0, available:0, issued:0, pending:0, broken:0 };
   L.forEach(i => { c[i.status === 'Working' ? 'working' : 'notworking']++; c[eqStateOf(i)]++; });
   return c;
 }
@@ -2555,12 +2560,13 @@ async function eqSeedDemo() {
 async function eqRpc(fn, a) {
   if (!DEMO) { const { error } = await sb.rpc(fn, a); if (error) throw error; return; }
   const now = new Date().toISOString(), who = ME.name, all = (await DB.get('kv', 't_equipment_loans')) || [];
+  if (fn === 'equipment_delete_records') { await DB.set('kv', 't_equipment_loans', all.filter(l => !a.p_ids.includes(l.id))); return; }
   if (fn === 'equipment_request') {
     for (const r of a.p_items) { if (all.some(l => l.item_id === r.item_id && eqOpen(l))) throw new Error('An item you selected has just been taken. Please choose again.');
-      all.unshift({ id:uuid(), item_id:r.item_id, requester:ME.id, requester_name:who, requester_email:ME.email, purpose:a.p_purpose, expected_return:a.p_expected, condition_out:r.condition, state:'requested', requested_at:now }); }
+      const it = eqItem(r.item_id); all.unshift({ id:uuid(), item_id:r.item_id, item_category:it.category, item_name:it.name, item_serial:it.serial_no, requester:ME.id, requester_name:who, requester_email:ME.email, purpose:a.p_purpose, expected_return:a.p_expected, condition_out:r.condition, state:'requested', requested_at:now }); }
   } else {
     const i = all.findIndex(l => l.id === a.p_loan), l = all[i]; if (!l) throw new Error('Record not found');
-    if (fn === 'equipment_cancel') all.splice(i, 1);
+    if (fn === 'equipment_cancel') l.state = 'cancelled';
     else if (fn === 'equipment_return') Object.assign(l, { state:'return_requested', return_requested_at:now, condition_in:a.p_condition, return_note:a.p_note, admin_note:null });
     else if (l.state === 'requested') Object.assign(l, a.p_approve ? { state:'issued', issued_at:now, issued_by:who } : { state:'rejected', admin_note:a.p_note });
     else if (a.p_approve) { Object.assign(l, { state:'returned', returned_at:now, received_by:who, condition_in:a.p_status || l.condition_in }); await Repo.patch('equipment_items', l.item_id, { status:l.condition_in }); }
@@ -2584,20 +2590,22 @@ function eqBadge() {
 }
 function eqTabs() {
   if (eqHead()) return [['totals','Department equipment']];
-  if (eqSeeAll()) return [['over','Overview']].concat(isAdmin() ? [['approve','Approvals']] : [], [['issue','Available to issue'], ['mine','My equipment'], ['inv','Equipment list'], ['hist','History']]);
+  if (eqSeeAll()) return [['over','Overview']].concat(isAdmin() ? [['approve','Approvals']] : [], [['issue','Available to issue'], ['mine','My equipment'], ['inv','Equipment list'], ['hist','Records & reports']]);
   return [['issue','Available to issue'], ['mine','My equipment']];
 }
-function eqTab(t) { EQ.tab = t; renderEquip(); }
+function eqTab(t) { EQ.tab = t; EQ.selRec.clear(); EQ.selItem.clear(); renderEquip(); }
 function renderEquip() {
   const root = $('sec-equip'), tabs = eqTabs(); if (!root) return;
   if (!tabs.some(t => t[0] === EQ.tab)) EQ.tab = tabs[0][0];
   const waiting = EQ.loans.filter(l => l.state === 'requested' || l.state === 'return_requested').length;
   const focus = document.activeElement && document.activeElement.id === 'eqQ';
-  root.innerHTML = `<div class="section-header"><div class="section-title">🧰 <span>Equipment</span> — Issue &amp; Return</div><div class="hdr-actions">${!eqHead() ? '<button class="btn" onclick="eqRequestForm()">📝 Issuance form</button>' : ''}${isAdmin() ? '<button class="btn ghost" onclick="eqItemForm()">＋ Add equipment</button>' : ''}</div></div>
+  root.innerHTML = `<div class="section-header"><div class="section-title">🧰 <span>Equipment</span> — Issue &amp; Return</div><div class="hdr-actions"><button class="btn ghost" onclick="eqExport(this)">⬇ Export to Excel</button>${!eqHead() ? '<button class="btn" onclick="eqRequestForm()">📝 Issuance form</button>' : ''}${isAdmin() ? '<button class="btn ghost" onclick="eqItemForm()">＋ Add equipment</button>' : ''}</div></div>
     ${tabs.length > 1 ? `<div class="tabs">${tabs.map(t => `<button class="tab ${EQ.tab === t[0] ? 'active' : ''}" onclick="eqTab('${t[0]}')">${t[1]}${t[0] === 'approve' && waiting ? ` (${waiting})` : ''}</button>`).join('')}</div>` : ''}
+    ${['over','totals','issue','inv'].includes(EQ.tab) ? `<div class="fld" style="max-width:360px"><label>Owner division</label><select onchange="EQ.div=this.value;EQ.selItem.clear();renderEquip()">${eqDivOpts(EQ.div, 'All divisions')}<option value="none" ${EQ.div === 'none' ? 'selected' : ''}>Not assigned</option></select></div>` : ''}
     <div id="eqBody">${{ over:eqOverview, totals:eqTotals, approve:eqApprovals, issue:eqAvailable, mine:eqMyList, inv:eqInventory, hist:eqHistory }[EQ.tab]()}</div>`;
   if (EQ.tab === 'over') eqChart('eqChart', EQ_STATES);
   if (EQ.tab === 'totals') eqChart('eqChart', [['working','Working','green'], ['notworking','Not working','red']]);
+  if (EQ.tab === 'inv') eqSelSync('selItem'); if (EQ.tab === 'hist') eqSelSync('selRec');
   if (focus) { const i = $('eqQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   eqBadge();
 }
@@ -2610,24 +2618,28 @@ function eqChart(id, series) {
       plugins:{ legend:{ position:'bottom' } } } });
 }
 const eqChartCard = (title, sub) => `<div class="chart-card" style="margin-bottom:16px"><div class="chart-title">${title} <span class="sub">${sub}</span></div><div class="chart-box" style="height:${Math.max(260, eqCats().length * 36 + 70)}px"><canvas id="eqChart"></canvas></div></div>`;
+function eqByDivision() {
+  const rows = DIV_KEYS.concat('none').filter(d => (!EQ.div || d === EQ.div) && eqPool(d).length).map(d => { const c = eqCount('', d); return `<tr><td><b>${d === 'none' ? 'Not assigned' : esc(DIVS[d].name)}</b></td><td>${c.total}</td><td>${c.working}</td><td>${c.notworking}</td></tr>`; });
+  return `<h3 style="margin:4px 0 10px">By owner division</h3>${eqTable(['Owner division','Total','Working','Not working'], rows, 'No equipment.')}<div style="height:16px"></div>`;
+}
 function eqOverview() {
   const c = eqCount();
   return eqKpis([['Total equipment', c.total, 'blue', 'all'], ['Available', c.available, 'green', 'available'], ['Issued', c.issued, 'blue', 'issued'], ['Awaiting approval', c.pending, 'orange', 'pending'], ['Not working', c.notworking, 'red', 'notworking']])
-    + eqChartCard('Equipment by item', 'CLICK A BAR TO SEE SERIAL NOS AND WHO HAS THEM')
+    + eqChartCard('Equipment by item', 'CLICK A BAR TO SEE SERIAL NOS AND WHO HAS THEM') + eqByDivision()
     + eqTable(['Item','Total','Working','Not working','Available','Issued','Awaiting'], eqCats().map((k, n) => { const x = eqCount(k), b = (key, v) => v ? `<button class="btn ghost sm" onclick="eqDetail(${n},'${key}')">${v}</button>` : '0';
       return `<tr><td><b>${esc(k)}</b></td><td>${b('all', x.total)}</td><td>${x.working}</td><td>${b('notworking', x.notworking)}</td><td>${b('available', x.available)}</td><td>${b('issued', x.issued)}</td><td>${b('pending', x.pending)}</td></tr>`; }), 'No equipment yet.');
 }
 function eqDetail(n, key) {
   if (!eqSeeAll()) return;
   const cat = n < 0 ? '' : eqCats()[n], names = { all:'All equipment', available:'Available', issued:'Issued', pending:'Awaiting approval', broken:'Not working', notworking:'Not working' };
-  const list = eqSorted(EQ.items.filter(i => (!cat || i.category === cat) && (key === 'all' || (key === 'notworking' ? i.status !== 'Working' : eqStateOf(i) === key))));
-  modal(`${cat || 'All items'} — ${names[key]} (${list.length})`, eqTable(['Serial no.','Name','Condition','Issued / requested by','Date','Expected return','Purpose'], list.map(i => { const l = EQ.loans.find(x => x.item_id === i.id && eqOpen(x));
-    return `<tr><td><code>${esc(i.serial_no)}</code></td><td>${esc(i.name)}</td><td>${eqTag(i.status, i.status === 'Working' ? 'green' : 'red')}</td><td>${l ? `<b>${esc(l.requester_name)}</b>` : '—'}</td><td>${l ? eqWhen(l.issued_at || l.requested_at) : '—'}</td><td>${l ? eqWhen(l.expected_return) : '—'}</td><td>${l ? esc(l.purpose) : '—'}</td></tr>`; }), 'Nothing here.'));
+  const list = eqSorted(eqPool().filter(i => (!cat || i.category === cat) && (key === 'all' || (key === 'notworking' ? i.status !== 'Working' : eqStateOf(i) === key))));
+  modal(`${cat || 'All items'} — ${names[key]} (${list.length})`, eqTable(['Serial no.','Name','Owner','Condition','Issued / requested by','Date','Expected return','Purpose'], list.map(i => { const l = EQ.loans.find(x => x.item_id === i.id && eqOpen(x));
+    return `<tr><td><code>${esc(i.serial_no)}</code></td><td>${esc(i.name)}</td><td>${eqDivName(i.division)}</td><td>${eqTag(i.status, i.status === 'Working' ? 'green' : 'red')}</td><td>${l ? `<b>${esc(l.requester_name)}</b>` : '—'}</td><td>${l ? eqWhen(l.issued_at || l.requested_at) : '—'}</td><td>${l ? eqWhen(l.expected_return) : '—'}</td><td>${l ? esc(l.purpose) : '—'}</td></tr>`; }), 'Nothing here.'));
   $('modal').style.maxWidth = '960px';
 }
 function eqTotals() {
   const c = eqCount();
-  return eqKpis([['Total equipment', c.total, 'blue'], ['Working', c.working, 'green'], ['Not working', c.notworking, 'red']]) + eqChartCard('Department equipment', 'WORKING AND NOT WORKING')
+  return eqKpis([['Total equipment', c.total, 'blue'], ['Working', c.working, 'green'], ['Not working', c.notworking, 'red']]) + eqChartCard('Department equipment', 'WORKING AND NOT WORKING') + eqByDivision()
     + eqTable(['Item','Total','Working','Not working'], eqCats().map(k => { const x = eqCount(k); return `<tr><td><b>${esc(k)}</b></td><td>${x.total}</td><td>${x.working}</td><td>${x.notworking}</td></tr>`; }), 'No equipment yet.');
 }
 function eqAvailable() {
@@ -2655,26 +2667,96 @@ function eqDecide(id, ok, btn) {
   const sel = $('eqs_' + id);
   eqDo('equipment_decide', { p_loan:id, p_approve:ok, p_status:sel ? sel.value : null, p_note:note }, ok ? (l.state === 'requested' ? 'Approved — the equipment can be handed over' : 'Return received') : 'Rejected', btn);
 }
+/* ── selection ── */
+const eqBox = (set, id) => `<td><input type="checkbox" class="eq-box" data-id="${id}" ${EQ[set].has(id) ? 'checked' : ''} onchange="eqSel('${set}','${id}',this.checked)" aria-label="Select"></td>`;
+const eqSelBar = (set, buttons) => `<div class="eq-bar"><label class="chk"><input type="checkbox" onchange="eqSelAll('${set}',this.checked)"> <span>Select all shown</span></label><b id="eqSelN">${EQ[set].size} selected</b>${buttons}</div>`;
+function eqSelSync(set) { if ($('eqSelN')) $('eqSelN').textContent = EQ[set].size + ' selected'; document.querySelectorAll('#sec-equip .eq-need').forEach(b => { b.disabled = !EQ[set].size; }); }
+function eqSel(set, id, on) { EQ[set][on ? 'add' : 'delete'](id); eqSelSync(set); }
+function eqSelAll(set, on) { document.querySelectorAll('#sec-equip .eq-box').forEach(b => { b.checked = on; EQ[set][on ? 'add' : 'delete'](b.dataset.id); }); eqSelSync(set); }
+async function eqDeleteRecords(btn) {
+  const ids = Array.from(EQ.selRec), open = EQ.loans.filter(l => EQ.selRec.has(l.id) && eqOpen(l)).length;
+  if (!ids.length || !confirm(`Permanently delete ${ids.length} record(s)?${open ? `\n\n${open} of them are still open (requested or issued). Those items will show as available again.` : ''}\n\nThis cannot be undone.`)) return;
+  EQ.selRec.clear();
+  await eqDo('equipment_delete_records', { p_ids:ids }, 'Records deleted', btn);
+}
+async function eqSetDivision(btn) {
+  const d = $('eqBulkDiv').value, ids = Array.from(EQ.selItem);
+  if (!d) return toast('Choose the owner division first');
+  btn.disabled = true;
+  try { if (DEMO) for (const id of ids) await Repo.patch('equipment_items', id, { division:d });
+        else for (let n = 0; n < ids.length; n += 100) { const { error } = await sb.from('equipment_items').update({ division:d }).in('id', ids.slice(n, n + 100)); if (error) throw error; }
+        EQ.selItem.clear(); toast(ids.length + ' item(s) assigned to ' + DIVS[d].short); }
+  catch (e) { toast('Could not save: ' + (e.message || e), 7000); }
+  await eqLoad(); renderAll();
+}
+async function eqDeleteItems(btn) {
+  const used = new Set(EQ.loans.map(l => l.item_id)), ids = Array.from(EQ.selItem), can = ids.filter(id => !used.has(id)), kept = ids.length - can.length;
+  if (!can.length) return toast('These items have issue records. Delete the records under Records & reports first.', 8000);
+  if (!confirm(`Delete ${can.length} item(s) from the equipment list?${kept ? `\n\n${kept} with issue records will be kept.` : ''}`)) return;
+  btn.disabled = true;
+  try { for (const id of can) await Repo.del('equipment_items', id); EQ.selItem.clear(); toast(can.length + ' item(s) deleted'); }
+  catch (e) { toast('Could not delete: ' + (e.message || e), 7000); }
+  await eqLoad(); renderAll();
+}
+
+/* ── records & Excel reports ── */
+const eqRec = l => { const i = eqItem(l.item_id); return { cat:l.item_category || i.category, name:l.item_name || i.name, serial:l.item_serial || i.serial_no, div:l.item_division || i.division }; };
+const eqDay = v => v ? fDay(v) : '';
+const eqInRange = l => { const d = eqDay(l.requested_at); return (!EQ.from || d >= EQ.from) && (!EQ.to || d <= EQ.to); };
+const eqRecords = () => EQ.loans.filter(eqInRange);
 function eqHistory() {
-  return eqTable(['Staff','Equipment','Serial no.','Issued','Returned','Condition returned','Received by'], EQ.loans.filter(l => l.state === 'returned').map(l => { const i = eqItem(l.item_id);
-    return `<tr><td>${esc(l.requester_name)}</td><td>${esc(i.name)}</td><td><code>${esc(i.serial_no)}</code></td><td>${eqWhen(l.issued_at)}</td><td>${eqWhen(l.returned_at)}</td><td>${esc(l.condition_in)}</td><td>${esc(l.received_by)}</td></tr>`; }), 'No returned equipment yet.');
+  const L = eqRecords();
+  return `<div class="frow" style="max-width:460px"><div class="fld"><label>Requested from</label><input type="date" value="${EQ.from || ''}" onchange="EQ.from=this.value;EQ.selRec.clear();renderEquip()"></div><div class="fld"><label>Requested to</label><input type="date" value="${EQ.to || ''}" onchange="EQ.to=this.value;EQ.selRec.clear();renderEquip()"></div></div>
+    <div class="dnote">${L.length} record${L.length === 1 ? '' : 's'}. Leave the dates empty for all. <b>Export to Excel</b> uses these dates for the issuance register.</div>`
+    + (isAdmin() && L.length ? eqSelBar('selRec', `<button class="btn sm danger eq-need" onclick="eqDeleteRecords(this)">🗑 Delete selected records</button>`) : '')
+    + eqTable((isAdmin() ? [''] : []).concat('Staff','Item','Serial no.','Owner','Requested','Issued','Returned','Status'), L.map(l => { const r = eqRec(l), s = EQ_LOAN[l.state];
+      return `<tr>${isAdmin() ? eqBox('selRec', l.id) : ''}<td>${esc(l.requester_name)}</td><td>${esc(r.name)}</td><td><code>${esc(r.serial)}</code></td><td>${eqDivName(r.div)}</td><td>${eqWhen(l.requested_at)}</td><td>${eqWhen(l.issued_at)}</td><td>${eqWhen(l.returned_at)}</td><td>${eqTag(l.state === 'issued' ? 'Issued' : s[0], s[1])}</td></tr>`; }), 'No records for these dates.');
+}
+function eqSheets() {
+  const all = eqSeeAll(), status = { requested:'Awaiting approval', issued:'Issued', return_requested:'Return awaiting approval', returned:'Returned', rejected:'Rejected', cancelled:'Cancelled' };
+  const sum = [['Item','Total','Working','Not Working'].concat(eqHead() ? [] : ['Available','Issued','Awaiting approval'])];
+  eqCats().concat('').forEach(k => { const c = eqCount(k, ''); sum.push([k || 'TOTAL', c.total, c.working, c.notworking].concat(eqHead() ? [] : [c.available, c.issued, c.pending])); });
+  const own = [['Owner division','Item','Total','Working','Not Working']];
+  DIV_KEYS.concat('none').forEach(d => eqCats().forEach(k => { const c = eqCount(k, d); if (c.total) own.push([eqDivName(d), k, c.total, c.working, c.notworking]); }));
+  const out = [['Summary', sum], ['By owner division', own]];
+  if (!all) return out;
+  const reg = [['Sl. No.','Staff','Email','Item','Name','Serial No.','Owner division','Purpose','Condition issued','Requested on','Issued on','Issued / decided by','Expected return','Return submitted on','Returned on','Condition returned','Received by','Status','Return note','Admin note']];
+  eqRecords().slice().reverse().forEach((l, n) => { const r = eqRec(l); reg.push([n + 1, l.requester_name, l.requester_email, r.cat, r.name, r.serial, eqDivName(r.div), l.purpose, l.condition_out, eqDay(l.requested_at), eqDay(l.issued_at), l.issued_by, l.expected_return, eqDay(l.return_requested_at), eqDay(l.returned_at), l.condition_in, l.received_by, status[l.state], l.return_note, l.admin_note].map(v => v == null ? '' : v)); });
+  const now = [['Staff','Item','Name','Serial No.','Owner division','Issued on','Expected return','Overdue','Purpose']];
+  EQ.loans.filter(l => l.state === 'issued' || l.state === 'return_requested').forEach(l => { const r = eqRec(l); now.push([l.requester_name, r.cat, r.name, r.serial, eqDivName(r.div), eqDay(l.issued_at), l.expected_return || '', l.expected_return && l.expected_return < todayISO() ? 'Yes' : '', l.purpose || '']); });
+  const inv = [['Item','Name','Serial No.','Owner division','Condition','Current status','Held / requested by','Remarks']];
+  eqSorted(EQ.items).forEach(i => { const l = EQ.loans.find(x => x.item_id === i.id && eqOpen(x)), s = eqStateOf(i); inv.push([i.category, i.name, i.serial_no, eqDivName(i.division), i.status, s === 'broken' ? 'Not working' : EQ_STATES.find(x => x[0] === s)[1], l ? l.requester_name : '', i.remarks || '']); });
+  return out.concat([['Issuance register', reg], ['Currently issued', now], ['Equipment list', inv]]);
+}
+async function eqExport(btn) {
+  btn.disabled = true;
+  try {
+    await loadScript(LIBS_URL.xlsx); await eqLoad();
+    const wb = XLSX.utils.book_new();
+    eqSheets().forEach(([name, rows]) => { const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = rows[0].map((h, c) => ({ wch:Math.min(45, Math.max(...rows.map(r => String(r[c] == null ? '' : r[c]).length)) + 2) }));
+      ws['!autofilter'] = { ref:ws['!ref'] }; XLSX.utils.book_append_sheet(wb, ws, name); });
+    XLSX.writeFile(wb, `DoW_Equipment_Report_${todayISO()}.xlsx`);
+  } catch (e) { toast('Could not export: ' + (e.message || e), 7000); }
+  btn.disabled = false; renderAll();
 }
 function eqInventory() {
-  const q = (EQ.q || '').toLowerCase(), list = eqSorted(EQ.items.filter(i => (!EQ.cat || i.category === EQ.cat) && (!q || (i.name + ' ' + i.serial_no).toLowerCase().includes(q))));
-  return `<div class="lib-bar"><div class="search"><input id="eqQ" value="${esc(EQ.q || '')}" placeholder="Search name or serial no.…" oninput="EQ.q=this.value;renderEquip()"></div></div>
-    <div class="chips"><button class="chip ${EQ.cat ? '' : 'active'}" onclick="EQ.cat='';renderEquip()">All</button>${eqCats().map((k, n) => `<button class="chip ${EQ.cat === k ? 'active' : ''}" onclick="EQ.cat=eqCats()[${n}];renderEquip()">${esc(k)}</button>`).join('')}</div>`
-    + eqTable(['Item','Name','Serial no.','Condition','Now','Remarks',''], list.map(i => { const s = EQ_STATES.find(x => x[0] === eqStateOf(i));
-      return `<tr><td>${esc(i.category)}</td><td><b>${esc(i.name)}</b></td><td><code>${esc(i.serial_no)}</code></td><td>${eqTag(i.status, i.status === 'Working' ? 'green' : 'red')}</td><td>${s[0] === 'broken' ? '—' : eqTag(s[1], s[2])}</td><td>${esc(i.remarks)}</td><td style="white-space:nowrap">${isAdmin() ? `<button class="icon-btn" title="Edit" onclick="eqItemForm('${i.id}')">✎</button><button class="icon-btn del" title="Delete" onclick="eqDelete('${i.id}')">🗑</button>` : ''}</td></tr>`; }), 'No equipment matches.');
+  const q = (EQ.q || '').toLowerCase(), list = eqSorted(eqPool().filter(i => (!EQ.cat || i.category === EQ.cat) && (!q || (i.name + ' ' + i.serial_no).toLowerCase().includes(q))));
+  return `<div class="lib-bar"><div class="search"><input id="eqQ" value="${esc(EQ.q || '')}" placeholder="Search name or serial no.…" oninput="EQ.q=this.value;EQ.selItem.clear();renderEquip()"></div></div>
+    <div class="chips"><button class="chip ${EQ.cat ? '' : 'active'}" onclick="EQ.cat='';EQ.selItem.clear();renderEquip()">All</button>${eqCats().map((k, n) => `<button class="chip ${EQ.cat === k ? 'active' : ''}" onclick="EQ.cat=eqCats()[${n}];EQ.selItem.clear();renderEquip()">${esc(k)}</button>`).join('')}</div>`
+    + (isAdmin() && list.length ? eqSelBar('selItem', `<select id="eqBulkDiv" aria-label="Owner division to assign">${eqDivOpts('', 'Owner division…')}</select><button class="btn sm eq-need" onclick="eqSetDivision(this)">Assign</button><button class="btn sm danger eq-need" onclick="eqDeleteItems(this)">🗑 Delete selected</button>`) : '')
+    + eqTable((isAdmin() ? [''] : []).concat('Item','Name','Serial no.','Owner','Condition','Now','Remarks',''), list.map(i => { const s = EQ_STATES.find(x => x[0] === eqStateOf(i));
+      return `<tr>${isAdmin() ? eqBox('selItem', i.id) : ''}<td>${esc(i.category)}</td><td><b>${esc(i.name)}</b></td><td><code>${esc(i.serial_no)}</code></td><td>${eqDivName(i.division)}</td><td>${eqTag(i.status, i.status === 'Working' ? 'green' : 'red')}</td><td>${s[0] === 'broken' ? '—' : eqTag(s[1], s[2])}</td><td>${esc(i.remarks)}</td><td style="white-space:nowrap">${isAdmin() ? `<button class="icon-btn" title="Edit" onclick="eqItemForm('${i.id}')">✎</button><button class="icon-btn del" title="Delete" onclick="eqDelete('${i.id}')">🗑</button>` : ''}</td></tr>`; }), 'No equipment matches.');
 }
 
 /* ── issuance and return forms ── */
 function eqRequestForm(n) {
   if (eqHead()) return;
-  const cats = eqCats(), first = n != null ? n : cats.findIndex(k => eqCount(k).available);
+  const cats = eqCats(), first = n != null ? n : cats.findIndex(k => eqCount(k, '').available);
   if (first < 0) return toast('No equipment is available right now');
   EQ.pick = {};
   modal('Equipment issuance form', `<div class="fld"><label>Issued to</label><input value="${esc(ME.name)}" disabled></div>
-    <div class="fld"><label>Equipment</label><select id="eqr_c" onchange="eqPickList()">${cats.map((k, x) => `<option value="${x}" ${x === first ? 'selected' : ''}>${esc(k)} — ${eqCount(k).available} available</option>`).join('')}</select></div>
+    <div class="fld"><label>Equipment</label><select id="eqr_c" onchange="eqPickList()">${cats.map((k, x) => `<option value="${x}" ${x === first ? 'selected' : ''}>${esc(k)} — ${eqCount(k, '').available} available</option>`).join('')}</select></div>
     <div class="fld"><label>Serial no. (tick one or more)</label><div id="eqr_list" class="eq-pick"></div></div>
     <div class="fld"><label>Selected, with condition</label><div id="eqr_sel"></div></div>
     <div class="frow"><div class="fld"><label>Purpose</label><input id="eqr_p" placeholder="e.g. WRI field work, Punakha"></div><div class="fld"><label>Expected return date</label><input type="date" id="eqr_d" min="${todayISO()}"></div></div>`,
@@ -2683,7 +2765,7 @@ function eqRequestForm(n) {
 }
 function eqPickList() {
   const cat = eqCats()[+$('eqr_c').value], list = eqSorted(EQ.items.filter(i => i.category === cat && eqStateOf(i) === 'available'));
-  $('eqr_list').innerHTML = list.map(i => `<label class="chk"><input type="checkbox" ${EQ.pick[i.id] ? 'checked' : ''} onchange="eqToggle('${i.id}',this.checked)"><span><code>${esc(i.serial_no)}</code> ${esc(i.name)}</span></label>`).join('') || '<span class="muted">None available.</span>';
+  $('eqr_list').innerHTML = list.map(i => `<label class="chk"><input type="checkbox" ${EQ.pick[i.id] ? 'checked' : ''} onchange="eqToggle('${i.id}',this.checked)"><span><code>${esc(i.serial_no)}</code> ${esc(i.name)} <span class="muted">· ${eqDivName(i.division)}</span></span></label>`).join('') || '<span class="muted">None available.</span>';
 }
 function eqToggle(id, on) { if (on) EQ.pick[id] = 'Good'; else delete EQ.pick[id]; eqPicked(); }
 function eqPicked() {
@@ -2698,7 +2780,7 @@ function eqSubmit(btn) {
 }
 function eqReturnForm(id) {
   const l = EQ.loans.find(x => x.id === id), i = eqItem(l.item_id);
-  modal('Return equipment', `<div class="kv"><b>Equipment</b><span>${esc(i.name)}</span><b>Serial no.</b><span>${esc(i.serial_no)}</span></div>
+  modal('Return equipment', `<div class="kv"><b>Equipment</b><span>${esc(i.name)}</span><b>Serial no.</b><span>${esc(i.serial_no)}</span><b>Owner</b><span>${eqDivName(i.division)}</span></div>
     <div class="fld" style="margin-top:12px"><label>Condition now</label><select id="eqx_c"><option>Working</option><option>Not Working</option></select></div><div class="fld"><label>Note (damage, missing parts…)</label><input id="eqx_n"></div>`,
     `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green" onclick="eqDo('equipment_return',{p_loan:'${id}',p_condition:$('eqx_c').value,p_note:$('eqx_n').value.trim()},'Return sent to the Admin for approval',this)">Submit return</button>`);
 }
@@ -2706,8 +2788,9 @@ function eqReturnForm(id) {
 /* ── admin: equipment list ── */
 function eqItemForm(id) {
   if (!isAdmin()) return;
-  const i = id ? eqItem(id) : { category:EQ.cat || '', name:'', serial_no:'', status:'Working', remarks:'' };
+  const i = id ? eqItem(id) : { category:EQ.cat || '', name:'', serial_no:'', status:'Working', remarks:'', division:'' };
   modal(id ? 'Edit equipment' : 'Add purchased equipment', `<div class="fld"><label>Item type</label><input id="eqi_c" list="eqCatList" value="${esc(i.category)}" placeholder="e.g. Digital Flow Probe"><datalist id="eqCatList">${eqCats().map(k => `<option value="${esc(k)}">`).join('')}</datalist></div>
+    <div class="fld"><label>Owner division</label><select id="eqi_o">${eqDivOpts(i.division, 'Choose division…')}</select></div>
     <div class="fld"><label>Specific name</label><input id="eqi_n" value="${esc(i.name)}" placeholder="e.g. Global Water FP211"></div>
     <div class="fld"><label>${id ? 'Serial no.' : 'Serial no. (several of the same type: one per line)'}</label>${id ? `<input id="eqi_s" value="${esc(i.serial_no)}">` : '<textarea id="eqi_s" rows="4"></textarea>'}</div>
     <div class="frow"><div class="fld"><label>Condition</label><select id="eqi_t"><option ${i.status === 'Working' ? 'selected' : ''}>Working</option><option ${i.status === 'Not Working' ? 'selected' : ''}>Not Working</option></select></div><div class="fld"><label>Remarks</label><input id="eqi_r" value="${esc(i.remarks)}"></div></div>`,
@@ -2715,10 +2798,10 @@ function eqItemForm(id) {
 }
 async function eqSaveItem(id, btn) {
   const category = $('eqi_c').value.trim(), name = $('eqi_n').value.trim(), serials = Array.from(new Set($('eqi_s').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)));
-  if (!category || !name || !serials.length) return toast('Item type, name and serial no. are needed');
+  if (!category || !name || !serials.length || !$('eqi_o').value) return toast('Item type, owner division, name and serial no. are needed');
   const dup = serials.filter(s => EQ.items.some(x => x.id !== id && x.category === category && x.serial_no.toLowerCase() === s.toLowerCase()));
   if (dup.length) return toast('Already on the list: ' + dup.join(', '), 7000);
-  const base = { category, name, status:$('eqi_t').value, remarks:$('eqi_r').value.trim() };
+  const base = { category, name, division:$('eqi_o').value, status:$('eqi_t').value, remarks:$('eqi_r').value.trim() };
   btn.disabled = true;
   try {
     if (id) await Repo.patch('equipment_items', id, { ...base, serial_no:serials[0] });
@@ -2728,7 +2811,7 @@ async function eqSaveItem(id, btn) {
 }
 async function eqDelete(id) {
   const i = eqItem(id);
-  if (EQ.loans.some(l => l.item_id === id)) return toast('This item has issue records, so it cannot be deleted. Mark it Not Working instead.', 7000);
+  if (EQ.loans.some(l => l.item_id === id)) return toast('This item has issue records. Delete them under Records & reports first, or mark it Not Working.', 7000);
   if (!confirm(`Delete ${i.name} (${i.serial_no})?`)) return;
   try { await Repo.del('equipment_items', id); await eqLoad(); renderAll(); } catch (e) { toast('Could not delete: ' + (e.message || e), 7000); }
 }
