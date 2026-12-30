@@ -770,6 +770,16 @@ html[data-theme="dark"] .qrs-h{color:var(--text-primary)}
 .qrs-card img{border-radius:inherit;filter:none!important;max-width:none!important}
 .qrs-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.20) 46%,rgba(255,255,255,0) 58%),linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.06))}
 </style>
+<style>
+/* equipment */
+table.t.eq-t{min-width:560px}
+.eq-t td,.eq-t th{padding:8px 10px;text-align:left;vertical-align:middle}
+.eq-t select,.eq-sel select{padding:6px 8px;border-radius:7px;border:1.5px solid var(--border);background:var(--bg-card);color:var(--text-primary)}
+.eq-pick{max-height:180px;overflow:auto;border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.eq-sel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-size:12.5px}
+#modal .fld .eq-pick .chk{text-transform:none;letter-spacing:0;font-family:inherit;font-size:12.5px;color:var(--text-primary);font-weight:500;justify-content:flex-start}
+#modal .fld .eq-pick input{width:auto}
+</style>
 </head>
 <body class="locked">
 <div id="water"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><span class="bub" style="left:8%;width:14px;height:14px;animation-duration:19s;animation-delay:-3s"></span><span class="bub" style="left:22%;width:9px;height:9px;animation-duration:24s;animation-delay:-11s"></span><span class="bub" style="left:37%;width:18px;height:18px;animation-duration:28s;animation-delay:-6s"></span><span class="bub" style="left:55%;width:10px;height:10px;animation-duration:21s;animation-delay:-14s"></span><span class="bub" style="left:68%;width:16px;height:16px;animation-duration:26s;animation-delay:-2s"></span><span class="bub" style="left:82%;width:8px;height:8px;animation-duration:23s;animation-delay:-9s"></span><span class="bub" style="left:93%;width:13px;height:13px;animation-duration:30s;animation-delay:-17s"></span><svg viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="rgba(120,190,255,.55)" d="M0 60 C150 10 300 110 450 60 S750 10 900 60 S1050 100 1200 60 L1200 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="rgba(140,230,225,.5)" d="M0 60 C150 10 300 110 450 60 S750 10 900 60 S1050 100 1200 60 L1200 120 L0 120Z"/></svg></div>
@@ -831,8 +841,8 @@ html[data-theme="dark"] .qrs-h{color:var(--text-primary)}
       <div class="nav-item" data-s="progress"><span class="nav-icon">📈</span> Progress Dashboard</div>
       <div class="nav-item" data-s="weekly"><span class="nav-icon">🗒️</span> Weekly Reports</div>
       <div class="nav-item chief-only" data-s="focal"><span class="nav-icon">🎯</span> Focal Assignment</div>
-      <div class="nav-item" data-s="docs"><span class="nav-icon">📁</span> Important Documents <span class="nav-count" id="cnt-docs">0</span></div>
-      <div class="nav-item" data-s="forms"><span class="nav-icon">📝</span> Department Forms <span class="nav-count" id="cnt-forms">0</span></div>
+      <div class="nav-item" data-s="docs"><span class="nav-icon">📁</span> Documents &amp; Forms <span class="nav-count" id="cnt-docs">0</span></div>
+      <div class="nav-item" data-s="equip"><span class="nav-icon">🧰</span> Equipment <span class="nav-count" id="cnt-equip" style="display:none">0</span></div>
       <div class="nav-item" data-s="guides"><span class="nav-icon">📘</span> Guidelines &amp; Framework <span class="nav-count" id="cnt-guides">0</span></div>
       <div class="nav-item" data-s="pubs"><span class="nav-icon">📚</span> Publications <span class="nav-count" id="cnt-pubs">0</span></div>
       <div class="nav-item" data-s="wri"><span class="nav-icon">🏀</span> WRI Dashboard</div>
@@ -950,7 +960,7 @@ html[data-theme="dark"] .qrs-h{color:var(--text-primary)}
 
     <!-- 4-7 LIBRARIES -->
     <div id="sec-docs" class="section"></div>
-    <div id="sec-forms" class="section"></div>
+    <div id="sec-equip" class="section"></div>
     <div id="sec-guides" class="section"></div>
     <div id="sec-pubs" class="section"></div>
 
@@ -989,8 +999,7 @@ const OUT_REASONS = ['Leave','Official tour','Meeting outside office','Training 
 const EVENT_TYPES = ['Meeting','Deadline','Field visit','Training','Event','Review'];
 const STATUSES = ['Not Started','In Progress','Completed','Delayed'];
 const LIBS = {
-  docs:   { title:'Important Documents',      icon:'📁', cats:['Dispatch File','Note for Sanction','Letter Head Template','Presentation Template','Other'], blurb:'Dispatch files, notes for sanction, letter-head and presentation templates and other working documents.' },
-  forms:  { title:'Department Forms',         icon:'📝', cats:['Data Sharing Form','Permit Application Form','Other'], blurb:'Official forms used by the Department, such as data-sharing and permit application forms.' },
+  docs:   { title:'Documents & Forms',        icon:'📁', cats:['Dispatch File','Note for Sanction','Letter Head Template','Presentation Template','Data Sharing Form','Permit Application Form','Other'], blurb:'Department documents, templates and official forms.' },
   guides: { title:'Guidelines & Framework',   icon:'📘', cats:['Guideline','Framework','Policy','Standard / Protocol','Other'], blurb:'Department guidelines, frameworks and standards.' },
   pubs:   { title:'Department Publications',  icon:'📚', cats:['Report','Technical Paper','Brochure','Newsletter','Other'], blurb:'Reports, technical papers and other publications of the Department.' }
 };
@@ -1243,7 +1252,7 @@ async function loadAll() {
     safe('profiles', async () => DEMO ? [] : Repo.list('profiles')), safe('portal_focal', () => Repo.list('portal_focal')), safe('weekly_reports', () => Repo.list('weekly_reports', { col:'created_at', asc:false }))]);
   if (staff) S.staff = staff.map(stFrom).sort((a,b) => (a.sort - b.sort) || a.name.localeCompare(b.name));
   if (events) S.events = events.map(evFrom);
-  if (files) { S.files = { docs:[], forms:[], guides:[], pubs:[] }; files.map(flFrom).forEach(f => { if (S.files[f.lib]) S.files[f.lib].push(f); }); }
+  if (files) { S.files = { docs:[], forms:[], guides:[], pubs:[] }; files.map(flFrom).forEach(f => { const k = f.lib === 'forms' ? 'docs' : f.lib; if (S.files[k]) S.files[k].push(f); }); }
   if (snaps) S.snaps = snaps;
   if (ups) S.updates = ups;
   if (asg) S.assign = asg;
@@ -1254,6 +1263,7 @@ async function loadAll() {
   if (ME) {
     ME.staff = S.staff.find(s => s.userId === ME.id) || S.staff.find(s => s.email && ME.email && s.email.toLowerCase() === ME.email.toLowerCase()) || null;
     if (DEMO && ME.staffId) ME.staff = S.staff.find(s => s.id === ME.staffId) || null;
+    await safe('equipment (run supabase_equipment_setup.sql)', eqLoad);
   }
 }
 
@@ -1307,7 +1317,7 @@ async function enter(user) {
   if (ME.staff) ME.name = ME.staff.name;
   document.documentElement.setAttribute('data-role', isAdmin() ? 'admin' : 'staff'); { const b = $('umNewAcct'); if (b) b.style.display = (isSonam() && isAdmin() && !DEMO) ? '' : 'none'; const pa = $('umPwAct'); if (pa) pa.style.display = (isSonam() && isAdmin() && !DEMO) ? '' : 'none'; }
   lockUI(false); updateUserChip(); renderBanner();
-  const h = location.hash.replace('#', ''); if (h && $('sec-' + h)) UI.section = h;
+  const h = location.hash.replace('#', ''); if (h && $('sec-' + (h === 'forms' ? 'docs' : h))) UI.section = h;
   go(UI.section, true); $('loadingVeil').classList.remove('show');
   startRefresh();
 }
@@ -1402,6 +1412,7 @@ function appInit() {
 }
 
 function go(sec, noHash) {
+  if (sec === 'forms') sec = 'docs';
   if (sec === 'focal' && !canFocalSection()) sec = 'dashboard';
   UI.section = sec; PG.drill = null;
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + sec));
@@ -1416,13 +1427,14 @@ function go(sec, noHash) {
 function renderAll() {
   document.documentElement.dataset.chief = canFocalSection() ? '1' : '';
   if (UI.section === 'focal' && !canFocalSection()) UI.section = 'dashboard';
-  renderCounts();
+  renderCounts(); eqBadge();
   const s = UI.section;
   if (s === 'dashboard') renderDashboard();
   else if (s === 'staff') renderStaff();
   else if (s === 'progress') renderProgress();
   else if (s === 'weekly') renderWeekly();
   else if (s === 'focal') renderFocalSection();
+  else if (s === 'equip') renderEquip();
   else if (s === 'wri') wriShow();
   else if (s === 'upcoming') renderUpcoming30();
   else renderLib(s);
@@ -2502,6 +2514,225 @@ async function dlFile(k, id) {
   const url = URL.createObjectURL(new Blob([blob], { type:f.mime })), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+/* ═══════════════════ EQUIPMENT ISSUE & RETURN ═══════════════════ */
+const EQ_VIEWERS = ['kyangdon@moenr.gov.bt', 'karma_yangdon@wri-dashboard.bt'];   // see all, cannot approve (keep same as SQL table equipment_viewers)
+const EQ = { items:[], loans:[], busy:{}, tab:'' };
+const EQ_STATES = [['available','Available','green'], ['issued','Issued','blue'], ['pending','Awaiting approval','orange'], ['broken','Not working','red']];
+const EQ_LOAN = { requested:['Waiting for Admin approval','orange'], issued:['With you','blue'], return_requested:['Return waiting for approval','teal'], rejected:['Not approved','red'], returned:['Returned','green'] };
+const eqSeeAll = () => isAdmin() || (!!ME && EQ_VIEWERS.includes(String(ME.email).toLowerCase()));
+const eqHead = () => !eqSeeAll() && !!me() && (me().role === 'director' || me().role === 'chief');
+const eqMine = () => EQ.loans.filter(l => ME && l.requester === ME.id && ['requested','issued','return_requested','rejected'].includes(l.state) && !(l.state === 'rejected' && Date.now() - new Date(l.requested_at) > 7 * 864e5));
+const eqItem = id => EQ.items.find(i => i.id === id) || { category:'—', name:'—', serial_no:'—', status:'' };
+const eqOpen = l => ['requested','issued','return_requested'].includes(l.state);
+const eqStateOf = i => { const s = EQ.busy[i.id]; return s ? (s === 'requested' ? 'pending' : 'issued') : (i.status === 'Working' ? 'available' : 'broken'); };
+const eqCats = () => Array.from(new Set(EQ.items.map(i => i.category))).sort((a, b) => a.localeCompare(b));
+const eqSorted = list => list.slice().sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name, undefined, { numeric:true }));
+function eqCount(cat) {
+  const L = EQ.items.filter(i => !cat || i.category === cat), c = { total:L.length, working:0, notworking:0, available:0, issued:0, pending:0, broken:0 };
+  L.forEach(i => { c[i.status === 'Working' ? 'working' : 'notworking']++; c[eqStateOf(i)]++; });
+  return c;
+}
+const eqWhen = v => v ? new Date(v).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '—';
+const eqTag = (txt, col) => `<span class="tag" style="color:var(--accent-${col})">${esc(txt)}</span>`;
+const eqTable = (head, rows, empty) => rows.length ? `<div class="tbl-wrap"><table class="t eq-t"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="panel-card empty">${empty}</div>`;
+const eqKpis = list => `<div class="kpi-grid">${list.map(k => `<div class="kpi-card" style="--ca:var(--accent-${k[2]});${k[3] ? 'cursor:pointer' : ''}" ${k[3] ? `onclick="eqDetail(-1,'${k[3]}')"` : ''}><div class="kpi-label">${k[0]}</div><div class="kpi-value">${k[1]}</div>${k[3] ? '<div class="kpi-sub">click to see details →</div>' : ''}</div>`).join('')}</div>`;
+
+/* ── data ── */
+async function eqLoad() {
+  if (DEMO) await eqSeedDemo();
+  const [items, loans] = await Promise.all([Repo.list('equipment_items'), Repo.list('equipment_loans', { col:'requested_at', asc:false })]);
+  let open = loans.filter(eqOpen);
+  if (!DEMO) { const { data, error } = await sb.rpc('equipment_open_loans'); if (error) throw error; open = data || []; }
+  EQ.items = items; EQ.busy = {}; open.forEach(l => { EQ.busy[l.item_id] = l.state; });
+  EQ.loans = (DEMO && !eqSeeAll() ? loans.filter(l => l.requester === ME.id) : loans).slice().sort((a, b) => String(b.requested_at).localeCompare(String(a.requested_at)));
+}
+async function eqSeedDemo() {
+  if (((await DB.get('kv', 't_equipment_items')) || []).length) return;
+  const rows = [], add = (category, n, tag) => { for (let k = 1; k <= n; k++) rows.push({ id:uuid(), category, name:`${category} ${String(k).padStart(2, '0')}`, serial_no:`${tag}-${String(k).padStart(3, '0')}`, status:'Working', remarks:'demo', created_at:new Date().toISOString() }); };
+  [['Digital Flow Probe',32,'DFP'],['PCS Tester',59,'PCS'],['Power Bank',26,'PB'],['Measuring Tape',25,'MT'],['Foldable Buckets',24,'FB'],['Tent',78,'TNT'],['Poster',8,'PST'],['Cupboard',8,'CPB'],['Foldable Scale',25,'FS'],['Buffer Solutions',4,'BS']].forEach(x => add(...x));
+  await DB.set('kv', 't_equipment_items', rows);
+}
+async function eqRpc(fn, a) {
+  if (!DEMO) { const { error } = await sb.rpc(fn, a); if (error) throw error; return; }
+  const now = new Date().toISOString(), who = ME.name, all = (await DB.get('kv', 't_equipment_loans')) || [];
+  if (fn === 'equipment_request') {
+    for (const r of a.p_items) { if (all.some(l => l.item_id === r.item_id && eqOpen(l))) throw new Error('An item you selected has just been taken. Please choose again.');
+      all.unshift({ id:uuid(), item_id:r.item_id, requester:ME.id, requester_name:who, requester_email:ME.email, purpose:a.p_purpose, expected_return:a.p_expected, condition_out:r.condition, state:'requested', requested_at:now }); }
+  } else {
+    const i = all.findIndex(l => l.id === a.p_loan), l = all[i]; if (!l) throw new Error('Record not found');
+    if (fn === 'equipment_cancel') all.splice(i, 1);
+    else if (fn === 'equipment_return') Object.assign(l, { state:'return_requested', return_requested_at:now, condition_in:a.p_condition, return_note:a.p_note, admin_note:null });
+    else if (l.state === 'requested') Object.assign(l, a.p_approve ? { state:'issued', issued_at:now, issued_by:who } : { state:'rejected', admin_note:a.p_note });
+    else if (a.p_approve) { Object.assign(l, { state:'returned', returned_at:now, received_by:who, condition_in:a.p_status || l.condition_in }); await Repo.patch('equipment_items', l.item_id, { status:l.condition_in }); }
+    else Object.assign(l, { state:'issued', admin_note:a.p_note });
+  }
+  await DB.set('kv', 't_equipment_loans', all);
+}
+async function eqDo(fn, args, done, btn) {
+  if (btn) btn.disabled = true;
+  try { await eqRpc(fn, args); closeModal(); toast(done); }
+  catch (e) { if (btn) btn.disabled = false; toast(e.message || String(e), 7000); }
+  try { await eqLoad(); } catch (e) {}
+  renderAll();
+}
+
+/* ── page ── */
+function eqBadge() {
+  const el = $('cnt-equip'); if (!el || !ME) return;
+  const n = isAdmin() ? EQ.loans.filter(l => l.state === 'requested' || l.state === 'return_requested').length : eqMine().filter(l => l.state !== 'rejected').length;
+  el.textContent = n; el.style.display = n ? '' : 'none';
+}
+function eqTabs() {
+  if (eqHead()) return [['totals','Department equipment']];
+  if (eqSeeAll()) return [['over','Overview']].concat(isAdmin() ? [['approve','Approvals']] : [], [['issue','Available to issue'], ['mine','My equipment'], ['inv','Equipment list'], ['hist','History']]);
+  return [['issue','Available to issue'], ['mine','My equipment']];
+}
+function eqTab(t) { EQ.tab = t; renderEquip(); }
+function renderEquip() {
+  const root = $('sec-equip'), tabs = eqTabs(); if (!root) return;
+  if (!tabs.some(t => t[0] === EQ.tab)) EQ.tab = tabs[0][0];
+  const waiting = EQ.loans.filter(l => l.state === 'requested' || l.state === 'return_requested').length;
+  const focus = document.activeElement && document.activeElement.id === 'eqQ';
+  root.innerHTML = `<div class="section-header"><div class="section-title">🧰 <span>Equipment</span> — Issue &amp; Return</div><div class="hdr-actions">${!eqHead() ? '<button class="btn" onclick="eqRequestForm()">📝 Issuance form</button>' : ''}${isAdmin() ? '<button class="btn ghost" onclick="eqItemForm()">＋ Add equipment</button>' : ''}</div></div>
+    ${tabs.length > 1 ? `<div class="tabs">${tabs.map(t => `<button class="tab ${EQ.tab === t[0] ? 'active' : ''}" onclick="eqTab('${t[0]}')">${t[1]}${t[0] === 'approve' && waiting ? ` (${waiting})` : ''}</button>`).join('')}</div>` : ''}
+    <div id="eqBody">${{ over:eqOverview, totals:eqTotals, approve:eqApprovals, issue:eqAvailable, mine:eqMyList, inv:eqInventory, hist:eqHistory }[EQ.tab]()}</div>`;
+  if (EQ.tab === 'over') eqChart('eqChart', EQ_STATES);
+  if (EQ.tab === 'totals') eqChart('eqChart', [['working','Working','green'], ['notworking','Not working','red']]);
+  if (focus) { const i = $('eqQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  eqBadge();
+}
+function eqChart(id, series) {
+  const cats = eqCats(), c = chartColors(), click = eqSeeAll();
+  mkChart(id, { type:'bar', data:{ labels:cats, datasets:series.map(s => ({ label:s[1], key:s[0], data:cats.map(k => eqCount(k)[s[0]]), backgroundColor:c[s[2]], borderRadius:4 })) },
+    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, scales:{ x:{ stacked:true, ticks:{ precision:0 } }, y:{ stacked:true, grid:{ display:false } } },
+      onClick:(e, els) => { if (click && els.length) eqDetail(els[0].index, series[els[0].datasetIndex][0]); },
+      onHover:(e, els) => { if (e.native) e.native.target.style.cursor = click && els.length ? 'pointer' : 'default'; },
+      plugins:{ legend:{ position:'bottom' } } } });
+}
+const eqChartCard = (title, sub) => `<div class="chart-card" style="margin-bottom:16px"><div class="chart-title">${title} <span class="sub">${sub}</span></div><div class="chart-box" style="height:${Math.max(260, eqCats().length * 36 + 70)}px"><canvas id="eqChart"></canvas></div></div>`;
+function eqOverview() {
+  const c = eqCount();
+  return eqKpis([['Total equipment', c.total, 'blue', 'all'], ['Available', c.available, 'green', 'available'], ['Issued', c.issued, 'blue', 'issued'], ['Awaiting approval', c.pending, 'orange', 'pending'], ['Not working', c.notworking, 'red', 'notworking']])
+    + eqChartCard('Equipment by item', 'CLICK A BAR TO SEE SERIAL NOS AND WHO HAS THEM')
+    + eqTable(['Item','Total','Working','Not working','Available','Issued','Awaiting'], eqCats().map((k, n) => { const x = eqCount(k), b = (key, v) => v ? `<button class="btn ghost sm" onclick="eqDetail(${n},'${key}')">${v}</button>` : '0';
+      return `<tr><td><b>${esc(k)}</b></td><td>${b('all', x.total)}</td><td>${x.working}</td><td>${b('notworking', x.notworking)}</td><td>${b('available', x.available)}</td><td>${b('issued', x.issued)}</td><td>${b('pending', x.pending)}</td></tr>`; }), 'No equipment yet.');
+}
+function eqDetail(n, key) {
+  if (!eqSeeAll()) return;
+  const cat = n < 0 ? '' : eqCats()[n], names = { all:'All equipment', available:'Available', issued:'Issued', pending:'Awaiting approval', broken:'Not working', notworking:'Not working' };
+  const list = eqSorted(EQ.items.filter(i => (!cat || i.category === cat) && (key === 'all' || (key === 'notworking' ? i.status !== 'Working' : eqStateOf(i) === key))));
+  modal(`${cat || 'All items'} — ${names[key]} (${list.length})`, eqTable(['Serial no.','Name','Condition','Issued / requested by','Date','Expected return','Purpose'], list.map(i => { const l = EQ.loans.find(x => x.item_id === i.id && eqOpen(x));
+    return `<tr><td><code>${esc(i.serial_no)}</code></td><td>${esc(i.name)}</td><td>${eqTag(i.status, i.status === 'Working' ? 'green' : 'red')}</td><td>${l ? `<b>${esc(l.requester_name)}</b>` : '—'}</td><td>${l ? eqWhen(l.issued_at || l.requested_at) : '—'}</td><td>${l ? eqWhen(l.expected_return) : '—'}</td><td>${l ? esc(l.purpose) : '—'}</td></tr>`; }), 'Nothing here.'));
+  $('modal').style.maxWidth = '960px';
+}
+function eqTotals() {
+  const c = eqCount();
+  return eqKpis([['Total equipment', c.total, 'blue'], ['Working', c.working, 'green'], ['Not working', c.notworking, 'red']]) + eqChartCard('Department equipment', 'WORKING AND NOT WORKING')
+    + eqTable(['Item','Total','Working','Not working'], eqCats().map(k => { const x = eqCount(k); return `<tr><td><b>${esc(k)}</b></td><td>${x.total}</td><td>${x.working}</td><td>${x.notworking}</td></tr>`; }), 'No equipment yet.');
+}
+function eqAvailable() {
+  const c = eqCount();
+  return eqKpis([['Available now', c.available, 'green'], ['Issued', c.issued, 'blue'], ['Awaiting approval', c.pending, 'orange']])
+    + eqTable(['Item','Available','Issued','Awaiting approval',''], eqCats().map((k, n) => { const x = eqCount(k); return `<tr><td><b>${esc(k)}</b></td><td><b style="color:var(--accent-green)">${x.available}</b></td><td>${x.issued}</td><td>${x.pending}</td><td><button class="btn sm" ${x.available ? '' : 'disabled'} onclick="eqRequestForm(${n})">Request</button></td></tr>`; }), 'No equipment has been added yet.');
+}
+function eqMyList() {
+  return eqTable(['Equipment','Serial no.','Condition taken','Requested','Status',''], eqMine().map(l => { const i = eqItem(l.item_id), s = EQ_LOAN[l.state];
+    const act = l.state === 'issued' ? `<button class="btn sm green" onclick="eqReturnForm('${l.id}')">↩ Return</button>` : l.state === 'requested' ? `<button class="btn sm danger" onclick="eqDo('equipment_cancel',{p_loan:'${l.id}'},'Request cancelled',this)">Cancel</button>` : '';
+    return `<tr><td><b>${esc(i.name)}</b></td><td><code>${esc(i.serial_no)}</code></td><td>${esc(l.condition_out)}</td><td>${eqWhen(l.requested_at)}</td><td>${eqTag(s[0], s[1])}${l.admin_note ? `<div class="muted" style="font-size:11.5px">Admin: ${esc(l.admin_note)}</div>` : ''}</td><td>${act}</td></tr>`; }), 'You have no equipment with you.');
+}
+function eqApprovals() {
+  const req = EQ.loans.filter(l => l.state === 'requested'), ret = EQ.loans.filter(l => l.state === 'return_requested');
+  const row = (l, isRet) => { const i = eqItem(l.item_id); return `<tr><td><b>${esc(l.requester_name)}</b></td><td>${esc(i.name)}<div><code>${esc(i.serial_no)}</code></div></td>
+    <td>${isRet ? `<select id="eqs_${l.id}" aria-label="Condition received"><option ${l.condition_in === 'Working' ? 'selected' : ''}>Working</option><option ${l.condition_in === 'Not Working' ? 'selected' : ''}>Not Working</option></select>` : esc(l.condition_out)}</td>
+    <td>${esc(isRet ? l.return_note : l.purpose) || '—'}</td><td>${eqWhen(isRet ? l.return_requested_at : l.requested_at)}</td>
+    <td style="white-space:nowrap"><button class="btn sm green" onclick="eqDecide('${l.id}',true,this)">✓ Approve</button> <button class="btn sm danger" onclick="eqDecide('${l.id}',false,this)">✕ Reject</button></td></tr>`; };
+  return `<h3 style="margin:4px 0 10px">Issue requests (${req.length})</h3>${eqTable(['Staff','Equipment','Condition','Purpose','Requested',''], req.map(l => row(l, false)), 'No issue requests waiting.')}
+    <h3 style="margin:22px 0 10px">Returns to receive (${ret.length})</h3>${eqTable(['Staff','Equipment','Condition received','Note','Returned on',''], ret.map(l => row(l, true)), 'No returns waiting.')}`;
+}
+function eqDecide(id, ok, btn) {
+  const l = EQ.loans.find(x => x.id === id); if (!l) return;
+  let note = ''; if (!ok) { note = prompt('Reason for rejecting (the staff member will see this):', ''); if (note === null) return; }
+  const sel = $('eqs_' + id);
+  eqDo('equipment_decide', { p_loan:id, p_approve:ok, p_status:sel ? sel.value : null, p_note:note }, ok ? (l.state === 'requested' ? 'Approved — the equipment can be handed over' : 'Return received') : 'Rejected', btn);
+}
+function eqHistory() {
+  return eqTable(['Staff','Equipment','Serial no.','Issued','Returned','Condition returned','Received by'], EQ.loans.filter(l => l.state === 'returned').map(l => { const i = eqItem(l.item_id);
+    return `<tr><td>${esc(l.requester_name)}</td><td>${esc(i.name)}</td><td><code>${esc(i.serial_no)}</code></td><td>${eqWhen(l.issued_at)}</td><td>${eqWhen(l.returned_at)}</td><td>${esc(l.condition_in)}</td><td>${esc(l.received_by)}</td></tr>`; }), 'No returned equipment yet.');
+}
+function eqInventory() {
+  const q = (EQ.q || '').toLowerCase(), list = eqSorted(EQ.items.filter(i => (!EQ.cat || i.category === EQ.cat) && (!q || (i.name + ' ' + i.serial_no).toLowerCase().includes(q))));
+  return `<div class="lib-bar"><div class="search"><input id="eqQ" value="${esc(EQ.q || '')}" placeholder="Search name or serial no.…" oninput="EQ.q=this.value;renderEquip()"></div></div>
+    <div class="chips"><button class="chip ${EQ.cat ? '' : 'active'}" onclick="EQ.cat='';renderEquip()">All</button>${eqCats().map((k, n) => `<button class="chip ${EQ.cat === k ? 'active' : ''}" onclick="EQ.cat=eqCats()[${n}];renderEquip()">${esc(k)}</button>`).join('')}</div>`
+    + eqTable(['Item','Name','Serial no.','Condition','Now','Remarks',''], list.map(i => { const s = EQ_STATES.find(x => x[0] === eqStateOf(i));
+      return `<tr><td>${esc(i.category)}</td><td><b>${esc(i.name)}</b></td><td><code>${esc(i.serial_no)}</code></td><td>${eqTag(i.status, i.status === 'Working' ? 'green' : 'red')}</td><td>${s[0] === 'broken' ? '—' : eqTag(s[1], s[2])}</td><td>${esc(i.remarks)}</td><td style="white-space:nowrap">${isAdmin() ? `<button class="icon-btn" title="Edit" onclick="eqItemForm('${i.id}')">✎</button><button class="icon-btn del" title="Delete" onclick="eqDelete('${i.id}')">🗑</button>` : ''}</td></tr>`; }), 'No equipment matches.');
+}
+
+/* ── issuance and return forms ── */
+function eqRequestForm(n) {
+  if (eqHead()) return;
+  const cats = eqCats(), first = n != null ? n : cats.findIndex(k => eqCount(k).available);
+  if (first < 0) return toast('No equipment is available right now');
+  EQ.pick = {};
+  modal('Equipment issuance form', `<div class="fld"><label>Issued to</label><input value="${esc(ME.name)}" disabled></div>
+    <div class="fld"><label>Equipment</label><select id="eqr_c" onchange="eqPickList()">${cats.map((k, x) => `<option value="${x}" ${x === first ? 'selected' : ''}>${esc(k)} — ${eqCount(k).available} available</option>`).join('')}</select></div>
+    <div class="fld"><label>Serial no. (tick one or more)</label><div id="eqr_list" class="eq-pick"></div></div>
+    <div class="fld"><label>Selected, with condition</label><div id="eqr_sel"></div></div>
+    <div class="frow"><div class="fld"><label>Purpose</label><input id="eqr_p" placeholder="e.g. WRI field work, Punakha"></div><div class="fld"><label>Expected return date</label><input type="date" id="eqr_d" min="${todayISO()}"></div></div>`,
+    `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="eqSubmit(this)">Submit for approval</button>`);
+  eqPickList(); eqPicked();
+}
+function eqPickList() {
+  const cat = eqCats()[+$('eqr_c').value], list = eqSorted(EQ.items.filter(i => i.category === cat && eqStateOf(i) === 'available'));
+  $('eqr_list').innerHTML = list.map(i => `<label class="chk"><input type="checkbox" ${EQ.pick[i.id] ? 'checked' : ''} onchange="eqToggle('${i.id}',this.checked)"><span><code>${esc(i.serial_no)}</code> ${esc(i.name)}</span></label>`).join('') || '<span class="muted">None available.</span>';
+}
+function eqToggle(id, on) { if (on) EQ.pick[id] = 'Good'; else delete EQ.pick[id]; eqPicked(); }
+function eqPicked() {
+  $('eqr_sel').innerHTML = Object.keys(EQ.pick).map(id => { const i = eqItem(id); return `<div class="eq-sel"><span><code>${esc(i.serial_no)}</code> ${esc(i.name)}</span><select aria-label="Condition of ${esc(i.name)}" onchange="EQ.pick['${id}']=this.value">${['Good','Minor wear','Some parts missing'].map(o => `<option ${EQ.pick[id] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`; }).join('') || '<span class="muted">Nothing selected yet.</span>';
+}
+function eqSubmit(btn) {
+  const items = Object.keys(EQ.pick).map(id => ({ item_id:id, condition:EQ.pick[id] })), purpose = $('eqr_p').value.trim();
+  if (!items.length) return toast('Tick at least one serial number');
+  if (!purpose) return toast('Please write the purpose');
+  EQ.tab = 'mine';
+  eqDo('equipment_request', { p_items:items, p_purpose:purpose, p_expected:$('eqr_d').value || null }, 'Sent to the Admin for approval', btn);
+}
+function eqReturnForm(id) {
+  const l = EQ.loans.find(x => x.id === id), i = eqItem(l.item_id);
+  modal('Return equipment', `<div class="kv"><b>Equipment</b><span>${esc(i.name)}</span><b>Serial no.</b><span>${esc(i.serial_no)}</span></div>
+    <div class="fld" style="margin-top:12px"><label>Condition now</label><select id="eqx_c"><option>Working</option><option>Not Working</option></select></div><div class="fld"><label>Note (damage, missing parts…)</label><input id="eqx_n"></div>`,
+    `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green" onclick="eqDo('equipment_return',{p_loan:'${id}',p_condition:$('eqx_c').value,p_note:$('eqx_n').value.trim()},'Return sent to the Admin for approval',this)">Submit return</button>`);
+}
+
+/* ── admin: equipment list ── */
+function eqItemForm(id) {
+  if (!isAdmin()) return;
+  const i = id ? eqItem(id) : { category:EQ.cat || '', name:'', serial_no:'', status:'Working', remarks:'' };
+  modal(id ? 'Edit equipment' : 'Add purchased equipment', `<div class="fld"><label>Item type</label><input id="eqi_c" list="eqCatList" value="${esc(i.category)}" placeholder="e.g. Digital Flow Probe"><datalist id="eqCatList">${eqCats().map(k => `<option value="${esc(k)}">`).join('')}</datalist></div>
+    <div class="fld"><label>Specific name</label><input id="eqi_n" value="${esc(i.name)}" placeholder="e.g. Global Water FP211"></div>
+    <div class="fld"><label>${id ? 'Serial no.' : 'Serial no. (several of the same type: one per line)'}</label>${id ? `<input id="eqi_s" value="${esc(i.serial_no)}">` : '<textarea id="eqi_s" rows="4"></textarea>'}</div>
+    <div class="frow"><div class="fld"><label>Condition</label><select id="eqi_t"><option ${i.status === 'Working' ? 'selected' : ''}>Working</option><option ${i.status === 'Not Working' ? 'selected' : ''}>Not Working</option></select></div><div class="fld"><label>Remarks</label><input id="eqi_r" value="${esc(i.remarks)}"></div></div>`,
+    `<button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="eqSaveItem('${id || ''}',this)">Save</button>`);
+}
+async function eqSaveItem(id, btn) {
+  const category = $('eqi_c').value.trim(), name = $('eqi_n').value.trim(), serials = Array.from(new Set($('eqi_s').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)));
+  if (!category || !name || !serials.length) return toast('Item type, name and serial no. are needed');
+  const dup = serials.filter(s => EQ.items.some(x => x.id !== id && x.category === category && x.serial_no.toLowerCase() === s.toLowerCase()));
+  if (dup.length) return toast('Already on the list: ' + dup.join(', '), 7000);
+  const base = { category, name, status:$('eqi_t').value, remarks:$('eqi_r').value.trim() };
+  btn.disabled = true;
+  try {
+    if (id) await Repo.patch('equipment_items', id, { ...base, serial_no:serials[0] });
+    else await Repo.addMany('equipment_items', serials.map((s, n) => ({ ...base, id:uuid(), name:serials.length > 1 ? `${name} ${n + 1}` : name, serial_no:s })));
+    closeModal(); await eqLoad(); renderAll(); toast('Saved');
+  } catch (e) { btn.disabled = false; toast('Could not save: ' + (e.message || e), 7000); }
+}
+async function eqDelete(id) {
+  const i = eqItem(id);
+  if (EQ.loans.some(l => l.item_id === id)) return toast('This item has issue records, so it cannot be deleted. Mark it Not Working instead.', 7000);
+  if (!confirm(`Delete ${i.name} (${i.serial_no})?`)) return;
+  try { await Repo.del('equipment_items', id); await eqLoad(); renderAll(); } catch (e) { toast('Could not delete: ' + (e.message || e), 7000); }
+}
+
 /* ═══════════ STAFF IMPORT (CSV / Excel) ═══════════ */
 function parseCSV(t) { const rows = []; let row = [], cur = '', q = false; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"' && t[i+1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i+1] === '\n') i++; row.push(cur); cur = ''; if (row.some(x => x.trim())) rows.push(row); row = []; } else cur += ch; } row.push(cur); if (row.some(x => x.trim())) rows.push(row); return rows; }
 function mapDiv(v) { v = String(v || '').toLowerCase(); if (/planning|wrpmd/.test(v)) return 'WRPMD'; if (/management|wrmd/.test(v)) return 'WRMD'; if (/service|wsd/.test(v)) return 'WSD'; return 'UD'; }
@@ -3058,7 +3289,7 @@ const gv = id => { const e = $(id); return e ? e.value.trim() : ''; };
 const safeName = s => String(s || '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40);
 function saveBlob(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 function formStrip(k) {
-  const items = { docs: [['sanction', '📝', 'Note for Sanction of Expenditure', 'Fill in the form online and get it ready to print as a Word or PDF file (FAM 4.3).'], ['travel', '🚗', 'Travel Log', 'Fill in the purpose, trips and driver details, choose the number of sheets, then download as Word or PDF.'], ['reg', '🧾', 'Registration Form', 'Officials or community participants, one signature column for each day, names pasted from Excel, ready to print.']], forms: [['permit', '💧', 'Water Abstraction Permit', 'Fill in the permit holder, source, limit and period, then download the permit as Word or PDF.'], ['leave', '🏖️', 'Leave Application Form', 'Fill in your leave details and download the completed form as Word or PDF.']] }[k];
+  const items = { docs: [['sanction', '📝', 'Note for Sanction of Expenditure', 'Fill in the form online and get it ready to print as a Word or PDF file (FAM 4.3).'], ['travel', '🚗', 'Travel Log', 'Fill in the purpose, trips and driver details, choose the number of sheets, then download as Word or PDF.'], ['reg', '🧾', 'Registration Form', 'Officials or community participants, one signature column for each day, names pasted from Excel, ready to print.'], ['permit', '💧', 'Water Abstraction Permit', 'Fill in the permit holder, source, limit and period, then download the permit as Word or PDF.'], ['leave', '🏖️', 'Leave Application Form', 'Fill in your leave details and download the completed form as Word or PDF.']] }[k];
   if (!items) return '';
   const slot = k === 'docs' ? '<div id="qrs-slot"></div>' : '';
   return `<div class="gen-strip">${items.map(i => `<button class="gen-card" onclick="openForm('${i[0]}')"><span class="gi">${i[1]}</span><span><b>${i[2]}</b><small>${i[3]}</small></span><span class="go">Fill in &amp; download →</span></button>`).join('')}</div>${slot}`;
